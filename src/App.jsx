@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import Documentation from "./pages/Documentation";
 
 
 function App() {
@@ -24,6 +25,8 @@ function App() {
         <Route path="/login" element={<Login />} />
 
         <Route path="/dashboard" element={<Dashboard />} />
+
+        <Route path="/documentation" element={<Documentation />} />
 
       </Routes>
 

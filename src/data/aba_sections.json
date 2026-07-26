@@ -1,0 +1,86 @@
+{
+      "Clinical Status": {
+    "minConcepts": 2,
+    "concepts": {
+"Client Arrival": {
+
+  "required": true,
+
+  "question": "Does the note describe how the client initially presented for the session?",
+
+  "feedback": "Describe the client's mood or demeanor upon arrival with 2 or more unique objective aspects.",
+
+  "definition": "Describe the client's mood and demeanor upon arrival. Always include the client's mood and demeanor and support observations with objective evidence using phrases such as 'as evidenced by' or 'as observed by.'",
+
+  "requiredWords": [
+    "mood",
+    "demeanor"
+  ],
+
+  "preferredPhrases": [
+    "as evidenced by",
+    "as observed by"
+  ],
+
+  "examples": {
+
+    "good": [
+      "Client arrived with a calm demeanor as evidenced by smiling, greeting staff, and independently transitioning to the therapy area."
+    ],
+
+    "poor": [
+      "Client was happy today."
+    ]
+
+  },
+
+  "minimumConfidence": 0.80
+
+},
+
+
+      "Setting Events": {
+
+        "required": false,
+
+        "question": "Does the note identify environmental or physiological factors that may influence the session?",
+
+        "feedback": "Include relevant setting events such as sleep, diet, schedule changes, health factors, or environmental changes when applicable.",
+
+        "definition": "Document factors occurring before the session that may impact client behavior or performance.",
+
+        "requiredWords": [],
+
+        "keywords": [
+          "sleep",
+          "diet",
+          "routine",
+          "schedule",
+          "environment"
+        ],
+
+        "minimumConfidence": 0.75
+
+      },
+
+
+      "Observable Language": {
+
+        "required": true,
+
+        "question": "Does the note describe observable and measurable client behaviors?",
+
+        "feedback": "Replace vague statements with observable descriptions of what the client did, said, or demonstrated.",
+
+        "definition": "Documentation should describe behaviors that can be directly observed and measured rather than interpretations or assumptions.",
+
+        "requiredWords": [],
+
+        "avoidWords": [],
+
+        "minimumConfidence": 0.85
+
+      }
+
+    }
+}}
