@@ -1,0 +1,274 @@
+.hero {
+
+min-height:100vh;
+
+
+background:
+
+radial-gradient(
+circle at top right,
+rgba(201,162,39,.15),
+transparent 40%
+),
+
+linear-gradient(
+135deg,
+#111827,
+#020617
+);
+
+
+color:white;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+gap:80px;
+
+padding:120px 80px 80px;
+
+}
+
+
+.hero-content {
+  max-width:700px;
+}
+
+
+.eyebrow {
+  color:var(--gold);
+  letter-spacing:3px;
+}
+
+
+.hero h1 {
+  font-size:4rem;
+}
+
+
+.hero p {
+  font-size:1.2rem;
+  line-height:1.7;
+}
+
+
+.hero-buttons button,
+.cta button {
+
+  background:var(--gold);
+  border:none;
+  padding:15px 30px;
+  border-radius:8px;
+
+  cursor:pointer;
+
+}
+
+
+.secondary {
+
+  background:transparent !important;
+  color:white;
+  border:1px solid white !important;
+
+}
+
+
+.hero-symbol {
+
+  font-size:12rem;
+  color:var(--gold);
+
+}
+
+
+
+.section {
+
+  padding:80px;
+
+  text-align:center;
+
+}
+
+
+
+.features {
+
+  display:grid;
+
+  grid-template-columns:
+  repeat(4,1fr);
+
+  gap:30px;
+
+}
+
+
+
+.feature-card {
+
+  background:white;
+
+  padding:30px;
+
+  border-radius:15px;
+
+  box-shadow:
+  0 10px 30px rgba(0,0,0,.08);
+
+}
+
+
+
+.symbol {
+
+  color:var(--gold);
+
+  font-size:30px;
+
+}
+
+
+
+.dark-section {
+
+  background:var(--obsidian);
+
+  color:white;
+
+  padding:80px;
+
+  text-align:center;
+
+}
+
+
+
+.steps {
+
+ display:flex;
+
+ justify-content:center;
+
+ gap:80px;
+
+}
+
+
+
+.steps span {
+
+ color:var(--gold);
+
+ font-size:2rem;
+
+}
+
+
+
+.company-list {
+
+ display:flex;
+
+ justify-content:center;
+
+ gap:20px;
+
+ flex-wrap:wrap;
+
+}
+
+
+
+.company-list div {
+
+ background:white;
+
+ padding:20px 40px;
+
+ border-radius:10px;
+
+}
+
+
+
+.cta {
+
+ background:var(--nile-blue);
+
+ color:white;
+
+ padding:80px;
+
+ text-align:center;
+
+}
+
+
+
+footer {
+
+ background:#0b1120;
+
+ color:white;
+
+ padding:30px;
+
+ text-align:center;
+
+}
+.hero-symbol {
+
+display:flex;
+
+flex-direction:column;
+
+align-items:center;
+
+}
+
+
+.seshat-emblem {
+
+height:250px;
+
+width:250px;
+
+border:2px solid var(--gold);
+
+border-radius:50%;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+
+font-size:8rem;
+
+color:var(--gold);
+
+
+box-shadow:
+
+0 0 40px rgba(201,162,39,.4);
+
+}
+
+
+.emblem-text {
+
+margin-top:25px;
+
+color:var(--gold);
+
+letter-spacing:3px;
+
+text-transform:uppercase;
+
+}

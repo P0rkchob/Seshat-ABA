@@ -1,15 +1,48 @@
-function Navbar() {
-  return (
-    <nav>
-      <h2>Seshat-ABA</h2>
+import SeshatLogo from "./SeshatLogo";
 
-      <div>
-        <a href="/">Home</a>
-        <a href="/about">About</a>
-        <a href="/login">Login</a>
-      </div>
-    </nav>
-  );
+
+function Navbar(){
+
+return(
+
+<nav className="navbar">
+
+
+<SeshatLogo />
+
+
+<div className="nav-links">
+
+<a href="/">
+Home
+</a>
+
+<a href="/about">
+About
+</a>
+
+<a href="/dashboard">
+Platform
+</a>
+
+<a href="/login">
+Login
+</a>
+
+
+<button>
+Request Access
+</button>
+
+
+</div>
+
+
+</nav>
+
+)
+
 }
+
 
 export default Navbar;

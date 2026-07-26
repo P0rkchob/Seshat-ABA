@@ -1,0 +1,135 @@
+:root {
+  --obsidian: #111827;
+  --papyrus: #F8F3E7;
+  --gold: #C9A227;
+  --nile-blue: #1E5A7A;
+  --emerald: #1F7A5C;
+  --text-dark: #1f2937;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", Arial, sans-serif;
+  background: var(--papyrus);
+  color: var(--text-dark);
+}
+
+h1, h2, h3 {
+  font-family: "Playfair Display", Georgia, serif;
+}
+.seshat-logo {
+
+  display:flex;
+  align-items:center;
+  gap:12px;
+
+}
+
+
+.logo-symbol {
+
+  color:var(--gold);
+
+  font-size:2.5rem;
+
+  line-height:1;
+
+}
+
+
+.logo-text h2 {
+
+  margin:0;
+
+  font-size:1.4rem;
+
+  letter-spacing:4px;
+
+  color:white;
+
+}
+
+
+.logo-text span {
+
+  display:block;
+
+  color:var(--gold);
+
+  letter-spacing:5px;
+
+  font-size:.8rem;
+
+}
+.navbar {
+
+position:absolute;
+
+top:0;
+
+left:0;
+
+width:100%;
+
+padding:25px 60px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+z-index:10;
+
+}
+
+
+.nav-links {
+
+display:flex;
+
+align-items:center;
+
+gap:35px;
+
+}
+
+
+.nav-links a {
+
+color:white;
+
+text-decoration:none;
+
+font-weight:500;
+
+}
+
+
+.nav-links a:hover {
+
+color:var(--gold);
+
+}
+
+
+.nav-links button {
+
+background:var(--gold);
+
+border:none;
+
+padding:12px 25px;
+
+border-radius:8px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
