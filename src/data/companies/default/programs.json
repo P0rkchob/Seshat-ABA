@@ -1,0 +1,415 @@
+[
+  {
+    "id": "manding",
+    "displayName": "Manding",
+    "aliases": [
+      "Mand",
+      "Mands",
+      "Requesting",
+      "Requests",
+      "Functional Communication",
+      "FCT",
+      "Functional Communication Training"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "tacting",
+    "displayName": "Tacting",
+    "aliases": [
+      "Tact",
+      "Tacts",
+      "Labeling",
+      "Naming",
+      "Expressive Labeling",
+      "Expressive Language"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "echoics",
+    "displayName": "Echoics",
+    "aliases": [
+      "Echoic",
+      "Vocal Imitation",
+      "Speech Imitation",
+      "Verbal Imitation"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "intraverbals",
+    "displayName": "Intraverbals",
+    "aliases": [
+      "Intraverbal",
+      "Conversational Skills",
+      "Answering Questions",
+      "WH Questions",
+      "Reciprocal Conversation"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "listener_responding",
+    "displayName": "Listener Responding",
+    "aliases": [
+      "LR",
+      "Receptive Language",
+      "Following Instructions",
+      "Receptive Identification",
+      "Auditory Comprehension"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "following_directions",
+    "displayName": "Following Directions",
+    "aliases": [
+      "Directions",
+      "One Step Directions",
+      "Multi Step Directions",
+      "Instruction Following",
+      "Compliance With Instructions"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "aac_training",
+    "displayName": "AAC Training",
+    "aliases": [
+      "AAC",
+      "Augmentative Communication",
+      "Alternative Communication",
+      "PECS",
+      "Picture Exchange Communication System",
+      "Speech Device",
+      "Communication Device"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "pe_c_s",
+    "displayName": "Picture Exchange Communication System",
+    "aliases": [
+      "PECS",
+      "Picture Exchange",
+      "Picture Communication",
+      "Exchange System"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "conversation_skills",
+    "displayName": "Conversation Skills",
+    "aliases": [
+      "Conversation",
+      "Conversational Exchange",
+      "Maintaining Conversation",
+      "Topic Maintenance",
+      "Back And Forth Conversation"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "requesting_help",
+    "displayName": "Requesting Help",
+    "aliases": [
+      "Help Request",
+      "Asking For Help",
+      "Seeking Assistance",
+      "Help Seeking"
+    ],
+    "category": "Communication"
+  },
+  {
+    "id": "social_greetings",
+    "displayName": "Social Greetings",
+    "aliases": [
+      "Greetings",
+      "Hello",
+      "Goodbye",
+      "Greeting Skills",
+      "Social Initiation"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "social_interactions",
+    "displayName": "Social Interaction Skills",
+    "aliases": [
+      "Social Skills",
+      "Socialization",
+      "Peer Interaction",
+      "Social Engagement",
+      "Social Communication"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "parallel_play",
+    "displayName": "Parallel Play",
+    "aliases": [
+      "Playing Near Peers",
+      "Peer Play",
+      "Independent Peer Play",
+      "Play Skills"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "cooperative_play",
+    "displayName": "Cooperative Play",
+    "aliases": [
+      "Interactive Play",
+      "Group Play",
+      "Peer Play",
+      "Sharing Play",
+      "Turn Taking"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "turn_taking",
+    "displayName": "Turn Taking",
+    "aliases": [
+      "Taking Turns",
+      "Waiting Turn",
+      "Sharing",
+      "Game Skills"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "perspective_taking",
+    "displayName": "Perspective Taking",
+    "aliases": [
+      "Theory Of Mind",
+      "Social Perspective",
+      "Understanding Others",
+      "Emotional Perspective"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "emotion_identification",
+    "displayName": "Emotion Identification",
+    "aliases": [
+      "Emotions",
+      "Feelings",
+      "Emotion Recognition",
+      "Facial Expressions",
+      "Recognizing Feelings"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "social_problem_solving",
+    "displayName": "Social Problem Solving",
+    "aliases": [
+      "Problem Solving",
+      "Conflict Resolution",
+      "Social Solutions",
+      "Decision Making"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "imitation",
+    "displayName": "Imitation Training",
+    "aliases": [
+      "Motor Imitation",
+      "Vocal Imitation",
+      "Modeling",
+      "Copying"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "play_skills",
+    "displayName": "Play Skills",
+    "aliases": [
+      "Functional Play",
+      "Toy Play",
+      "Appropriate Play",
+      "Leisure Skills"
+    ],
+    "category": "Social"
+  },
+  {
+    "id": "behavior_reduction",
+    "displayName": "Behavior Reduction",
+    "aliases": [
+      "Decrease Behaviors",
+      "Behavior Management",
+      "Problem Behavior Reduction",
+      "Maladaptive Behavior Reduction"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "replacement_behavior",
+    "displayName": "Replacement Behaviors",
+    "aliases": [
+      "Replacement Skills",
+      "Alternative Behavior",
+      "Competing Response",
+      "Appropriate Alternative"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "functional_communication_training",
+    "displayName": "Functional Communication Training",
+    "aliases": [
+      "FCT",
+      "Communication Replacement",
+      "Request Training",
+      "Replacement Communication"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "tolerance_training",
+    "displayName": "Tolerance Training",
+    "aliases": [
+      "Waiting",
+      "Delay Tolerance",
+      "Denied Access",
+      "Tolerance Response",
+      "Accepting No"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "transition_training",
+    "displayName": "Transition Training",
+    "aliases": [
+      "Transitions",
+      "Activity Changes",
+      "Transition Skills",
+      "Schedule Changes"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "visual_schedule",
+    "displayName": "Visual Schedule Training",
+    "aliases": [
+      "Visual Schedule",
+      "Picture Schedule",
+      "First Then Board",
+      "Visual Supports"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "task_completion",
+    "displayName": "Task Completion",
+    "aliases": [
+      "Completing Tasks",
+      "Work Completion",
+      "Following Through",
+      "Independent Completion"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "self_management",
+    "displayName": "Self Management",
+    "aliases": [
+      "Self Monitoring",
+      "Self Monitoring Skills",
+      "Independent Regulation",
+      "Self Control"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "coping_skills",
+    "displayName": "Coping Skills",
+    "aliases": [
+      "Coping Strategies",
+      "Calming Skills",
+      "Regulation Skills",
+      "Emotional Regulation"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "daily_living_skills",
+    "displayName": "Daily Living Skills",
+    "aliases": [
+      "ADLs",
+      "Adaptive Skills",
+      "Life Skills",
+      "Independent Living Skills"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "toileting",
+    "displayName": "Toileting Training",
+    "aliases": [
+      "Toilet Training",
+      "Bathroom Skills",
+      "Independent Toileting"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "feeding",
+    "displayName": "Feeding Skills",
+    "aliases": [
+      "Eating Skills",
+      "Food Acceptance",
+      "Mealtime Skills",
+      "Feeding Program"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "safety_skills",
+    "displayName": "Safety Skills",
+    "aliases": [
+      "Community Safety",
+      "Personal Safety",
+      "Safety Awareness",
+      "Stranger Safety"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "token_economy",
+    "displayName": "Token Economy",
+    "aliases": [
+      "Token System",
+      "Reinforcement System",
+      "Token Board",
+      "Reward System"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "reinforcement_training",
+    "displayName": "Reinforcement Training",
+    "aliases": [
+      "Positive Reinforcement",
+      "Reinforcement Schedule",
+      "Motivation System",
+      "Reward Training"
+    ],
+    "category": "Behavioral"
+  },
+  {
+    "id": "behavior_monitoring",
+    "displayName": "Behavior Monitoring",
+    "aliases": [
+      "Data Collection",
+      "Behavior Tracking",
+      "Frequency Data",
+      "ABC Data",
+      "Behavior Measurement"
+    ],
+    "category": "Behavioral"
+  }
+]

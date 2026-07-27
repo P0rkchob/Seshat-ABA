@@ -1,0 +1,25 @@
+{
+  "id": "tricare",
+
+  "displayName": "TRICARE",
+
+  "version": "2026",
+
+  "sectionRequirements": {
+
+    "clinical_status": {
+
+      "requiredDomains": [
+
+        "client_presentation",
+
+        "clinical_documentation"
+
+      ],
+
+      "minimumPassingScore": 80
+
+    }
+
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "mood",
+
+  "displayName": "Mood",
+
+  "category": "Clinical Status",
+
+  "version": "1.0",
+
+  "clinicalDefinition": "The client's observed emotional presentation at the beginning of the session.",
+
+  "documentationPurpose": "Establishes the client's initial presentation and provides context for treatment decisions.",
+
+  "clinicalIntent": "Describe the client's emotional presentation using observable evidence rather than subjective impressions.",
+
+  "evaluationCriteria": [
+    "Describes emotional presentation",
+    "Uses objective observations",
+    "Avoids unsupported assumptions"
+  ],
+
+  "acceptableEvidence": [
+    "Facial expression",
+    "Tone of voice",
+    "Body posture",
+    "Greeting behavior",
+    "Observed affect"
+  ],
+
+  "commonMistakes": [
+    "Using subjective labels without evidence",
+    "Providing conclusions instead of observations",
+    "Omitting supporting evidence"
+  ],
+
+  "examples": {
+    "excellent": [],
+    "acceptable": [],
+    "poor": []
+  },
+
+  "feedback": {
+    "missing": "",
+    "weak": "",
+    "excellent": ""
+  },
+
+  "minimumConfidence": 0.80
+}

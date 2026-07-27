@@ -1,86 +1,151 @@
+
 {
-      "Clinical Status": {
-    "minConcepts": 2,
-    "concepts": {
-"Client Arrival": {
-
-  "required": true,
-
-  "question": "Does the note describe how the client initially presented for the session?",
-
-  "feedback": "Describe the client's mood or demeanor upon arrival with 2 or more unique objective aspects.",
-
-  "definition": "Describe the client's mood and demeanor upon arrival. Always include the client's mood and demeanor and support observations with objective evidence using phrases such as 'as evidenced by' or 'as observed by.'",
-
-  "requiredWords": [
-    "mood",
-    "demeanor"
-  ],
-
-  "preferredPhrases": [
-    "as evidenced by",
-    "as observed by"
-  ],
-
-  "examples": {
-
-    "good": [
-      "Client arrived with a calm demeanor as evidenced by smiling, greeting staff, and independently transitioning to the therapy area."
-    ],
-
-    "poor": [
-      "Client was happy today."
-    ]
-
+  "Clinical Status": {
+    "scoreWeight": 100,
+    "description": "Documents clinically relevant observations that influence treatment.",
+    "domains": {
+      "Client Presentation": {
+        "id":"client_presentation",
+        "weight":25,
+        "required":true,
+        "description":"How the client presented at session start.",
+        "criteria":{
+          "Mood/Affect":{
+            "id":"mood_affect",
+            "weight":10,
+            "definition":"Observed emotional presentation.",
+            "evaluation":["Describes emotional presentation","Supported by observable evidence","Objective language"],
+            "examples":{"strong":["Client presented with a calm affect as evidenced by greeting staff and independently transitioning."],"weak":["Client was happy."]},
+            "feedback":"Describe the client's emotional presentation using objective observations.",
+            "minimumScore":0.8
+          },
+          "Demeanor":{"id":"demeanor","weight":10,"definition":"Observable manner and interactions.","evaluation":["Behavior","Interactions","Presentation"],"feedback":"Describe the client's observable demeanor.","minimumScore":0.8},
+          "Treatment Readiness":{"id":"treatment_readiness","weight":5,"definition":"Readiness to participate.","evaluation":["Transition","Engagement","Prompt level"],"feedback":"Describe readiness for treatment.","minimumScore":0.75}
+        }
+      },
+      "Setting Events":{"id":"setting_events","weight":15,"required":false,"description":"Variables influencing treatment.","criteria":{
+        "Sleep":{"id":"sleep","weight":4,"definition":"Sleep changes."},
+        "Health":{"id":"health","weight":4,"definition":"Illness/medication."},
+        "Routine Changes":{"id":"routine","weight":4,"definition":"Schedule changes."},
+        "Environment":{"id":"environment","weight":3,"definition":"Environmental changes."}
+      }},
+      "Observable Documentation":{"id":"observable","weight":20,"required":true,"description":"Objective clinical language.","criteria":{
+        "Observable Language":{"id":"observable_language","weight":10,"definition":"Observable behaviors.","evaluation":["Observable","Measurable","Objective"],"feedback":"Replace subjective wording.","minimumScore":0.85},
+        "Objective Evidence":{"id":"objective_evidence","weight":10,"definition":"Supports observations.","evaluation":["Evidence","Actions","Examples"],"feedback":"Support observations with evidence.","minimumScore":0.85}
+      }},
+      "Health and Safety":{"id":"health_safety","weight":15,"required":false,"description":"Medical and safety concerns.","criteria":{
+        "Safety":{"id":"safety","weight":8,"definition":"Safety risks/interventions."},
+        "Medical":{"id":"medical","weight":7,"definition":"Medical concerns."}
+      }},
+      "Caregiver Updates":{"id":"caregiver_updates","weight":10,"required":false,"description":"Relevant caregiver reports.","criteria":{
+        "Report":{"id":"caregiver_report","weight":10,"definition":"Clinically relevant caregiver information."}
+      }},
+      "Clinical Relevance":{"id":"clinical_relevance","weight":15,"required":true,"description":"Connect observations to treatment.","criteria":{
+        "Impact":{"id":"impact","weight":15,"definition":"Explains treatment impact.","feedback":"Explain how observations influenced treatment.","minimumScore":0.85}
+      }}
+    }
   },
 
-  "minimumConfidence": 0.80
-
-},
-
-
-      "Setting Events": {
-
-        "required": false,
-
-        "question": "Does the note identify environmental or physiological factors that may influence the session?",
-
-        "feedback": "Include relevant setting events such as sleep, diet, schedule changes, health factors, or environmental changes when applicable.",
-
-        "definition": "Document factors occurring before the session that may impact client behavior or performance.",
-
-        "requiredWords": [],
-
-        "keywords": [
-          "sleep",
-          "diet",
-          "routine",
-          "schedule",
-          "environment"
-        ],
-
-        "minimumConfidence": 0.75
-
-      },
-
-
-      "Observable Language": {
-
-        "required": true,
-
-        "question": "Does the note describe observable and measurable client behaviors?",
-
-        "feedback": "Replace vague statements with observable descriptions of what the client did, said, or demonstrated.",
-
-        "definition": "Documentation should describe behaviors that can be directly observed and measured rather than interpretations or assumptions.",
-
-        "requiredWords": [],
-
-        "avoidWords": [],
-
-        "minimumConfidence": 0.85
-
-      }
-
+  "Programs Run":{
+    "scoreWeight":100,
+    "description":"Documents treatment implementation.",
+    "domains":{
+      "Program Identification":{"id":"program_identification","weight":30,"required":true,"criteria":{
+        "Program Names":{"id":"program_names","weight":15,"definition":"Identifies programs addressed."},
+        "Goal Alignment":{"id":"goal_alignment","weight":15,"definition":"Links programs to goals."}
+      }},
+      "Teaching Procedures":{"id":"teaching_procedures","weight":30,"required":true,"criteria":{
+        "Prompting":{"id":"prompting","weight":8},
+        "Reinforcement":{"id":"reinforcement","weight":8},
+        "Error Correction":{"id":"error_correction","weight":7},
+        "Teaching Strategy":{"id":"teaching_strategy","weight":7}
+      }},
+      "Client Performance":{"id":"client_performance","weight":25,"required":true,"criteria":{
+        "Data Collection":{"id":"data_collection","weight":10},
+        "Performance":{"id":"performance","weight":10},
+        "Independence":{"id":"independence","weight":5}
+      }},
+      "Clinical Decisions":{"id":"program_decisions","weight":15,"required":false,"criteria":{
+        "Modifications":{"id":"modifications","weight":8},
+        "Rationale":{"id":"rationale","weight":7}
+      }}
     }
-}}
+  },
+
+  "Behaviors For Decrease":{
+    "scoreWeight":100,
+    "description":"Documents behavior reduction procedures.",
+    "domains":{
+      "Behavior Identification":{"id":"behavior_identification","weight":25,"required":true,"criteria":{
+        "Behavior Name":{"id":"behavior_name","weight":10},
+        "Operational Definition":{"id":"operational_definition","weight":15}
+      }},
+      "Measurement":{"id":"measurement","weight":25,"required":true,"criteria":{
+        "Frequency":{"id":"frequency","weight":7},
+        "Duration":{"id":"duration","weight":6},
+        "Intensity":{"id":"intensity","weight":6},
+        "Latency":{"id":"latency","weight":6}
+      }},
+      "ABC Information":{"id":"abc","weight":30,"required":true,"criteria":{
+        "Antecedent":{"id":"antecedent","weight":10},
+        "Behavior":{"id":"behavior","weight":10},
+        "Consequence":{"id":"consequence","weight":10}
+      }},
+      "Clinical Response":{"id":"clinical_response","weight":20,"required":true,"criteria":{
+        "Intervention":{"id":"intervention","weight":10},
+        "Client Response":{"id":"behavior_response","weight":5},
+        "Safety Procedures":{"id":"safety_procedure","weight":5}
+      }}
+    }
+  },
+
+  "Session Summary":{
+    "scoreWeight":100,
+    "description":"Summarizes clinically significant session events.",
+    "domains":{
+      "Session Overview":{"id":"overview","weight":30,"required":true,"criteria":{
+        "Activities":{"id":"activities","weight":15},
+        "Major Events":{"id":"major_events","weight":15}
+      }},
+      "Client Participation":{"id":"participation","weight":30,"required":true,"criteria":{
+        "Engagement":{"id":"engagement","weight":10},
+        "Cooperation":{"id":"cooperation","weight":10},
+        "Independence":{"id":"summary_independence","weight":10}
+      }},
+      "Clinical Outcomes":{"id":"outcomes","weight":25,"required":true,"criteria":{
+        "Successes":{"id":"successes","weight":10},
+        "Challenges":{"id":"challenges","weight":8},
+        "Treatment Response":{"id":"treatment_response","weight":7}
+      }},
+      "Session Closure":{"id":"closure","weight":15,"required":false,"criteria":{
+        "Transition":{"id":"transition","weight":5},
+        "Caregiver Communication":{"id":"communication","weight":5},
+        "End of Session":{"id":"end_session","weight":5}
+      }}
+    }
+  },
+
+  "Progress Towards Goals":{
+    "scoreWeight":100,
+    "description":"Documents progress toward treatment goals.",
+    "domains":{
+      "Goal Connection":{"id":"goal_connection","weight":30,"required":true,"criteria":{
+        "Goal Referenced":{"id":"goal_referenced","weight":15},
+        "Objective Addressed":{"id":"objective_addressed","weight":15}
+      }},
+      "Progress Evaluation":{"id":"progress","weight":35,"required":true,"criteria":{
+        "Improvement":{"id":"improvement","weight":15},
+        "Maintenance":{"id":"maintenance","weight":10},
+        "Regression":{"id":"regression","weight":10}
+      }},
+      "Supporting Evidence":{"id":"supporting_evidence","weight":20,"required":true,"criteria":{
+        "Data":{"id":"goal_data","weight":10},
+        "Observable Performance":{"id":"observable_performance","weight":10}
+      }},
+      "Future Treatment":{"id":"future_treatment","weight":15,"required":false,"criteria":{
+        "Next Steps":{"id":"next_steps","weight":8},
+        "Recommendations":{"id":"recommendations","weight":7}
+      }}
+    }
+  }
+}

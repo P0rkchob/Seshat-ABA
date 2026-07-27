@@ -3,7 +3,7 @@ import "../styles/documentation.css";
 import {
 validateSection
 }
-from "../features/validator/validator";
+from "../features/validator/engine/validator";
 
 import {
 useState
@@ -211,7 +211,7 @@ key={index}
 {" "}
 
 {
-item.passed
+item.score >= 0.80
 ?
 "✓ Meets Standard"
 :
@@ -227,7 +227,7 @@ item.passed
 
 {" "}
 
-{Math.round(item.confidence * 100)}%
+{Math.round(item.score * 100)}%
 
 </p>
 
@@ -252,6 +252,57 @@ item.passed
 
 <p>
 
+<strong>Evaluation:</strong>
+
+<br/>
+
+{item.question}
+
+</p>
+
+<p>
+<strong>Clinical Review:</strong>
+</p>
+
+
+{
+item.checks.map((check,index)=>(
+
+<p key={index}>
+
+{
+check.passed
+?
+"✓"
+:
+"✗"
+}
+
+{" "}
+
+{check.name}
+
+{
+!check.passed &&
+<>
+{" - "}
+{check.feedback}
+</>
+}
+
+</p>
+
+))
+
+}
+
+
+
+{
+item.score < 1 &&
+
+<p>
+
 <strong>Recommendation:</strong>
 
 <br/>
@@ -260,6 +311,7 @@ item.passed
 
 </p>
 
+}
 
 
 <p>
@@ -271,7 +323,6 @@ item.passed
 {item.definition}
 
 </p>
-
 
 
 {

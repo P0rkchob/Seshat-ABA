@@ -1,0 +1,26 @@
+{
+  "id": "behavior_list",
+
+  "displayName": "Behavior Data",
+
+  "format": {
+
+    "entrySeparator": "\n",
+
+    "valueSeparator": "-"
+
+  },
+
+  "validation": {
+
+    "requireBehaviorName": true,
+
+    "requireNumericValue": true,
+
+    "allowDecimals": false,
+
+    "allowNegative": false
+
+  }
+
+}

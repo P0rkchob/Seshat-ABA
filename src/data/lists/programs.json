@@ -1,0 +1,28 @@
+{
+  "id": "program_list",
+
+  "displayName": "Programs",
+
+  "format": {
+
+    "separator": ",",
+
+    "allowDuplicates": false,
+
+    "trimWhitespace": true,
+
+    "alphabetize": false
+
+  },
+
+  "validation": {
+
+    "requireKnownPrograms": false,
+
+    "minimumItems": 1,
+
+    "maximumItems": 50
+
+  }
+
+}

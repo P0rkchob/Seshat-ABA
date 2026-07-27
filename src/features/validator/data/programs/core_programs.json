@@ -1,0 +1,35 @@
+[
+ {
+  "id":"manding",
+  "displayName":"Manding",
+  "aliases":[
+    "mand",
+    "requesting",
+    "request"
+  ],
+  "category":"Communication"
+ },
+
+
+ {
+  "id":"tacting",
+  "displayName":"Tacting",
+  "aliases":[
+    "tact",
+    "labeling",
+    "naming"
+  ],
+  "category":"Communication"
+ },
+
+
+ {
+  "id":"peer_play",
+  "displayName":"Peer Play",
+  "aliases":[
+    "social play",
+    "playing with peers"
+  ],
+  "category":"Social"
+ }
+]
