@@ -1,22 +1,49 @@
-import corePrograms from "../../data/programs/core_programs.json";
+import programs from "../../data/programs/core_programs.json";
 
 export function matchProgram(input) {
 
     const search = input.toLowerCase();
 
-    for (const program of corePrograms) {
+    const match = programs.find(program => {
 
-        const names = [
+        return [
+
             program.displayName,
-            ...(program.aliases || [])
-        ];
 
-        if (names.some(name => name.toLowerCase() === search)) {
-            return program;
-        }
+            ...(program.aliases || [])
+
+        ].some(name =>
+
+            name.toLowerCase() === search
+
+        );
+
+    });
+
+    if (!match) {
+
+        return {
+
+            input,
+
+            recognized: false,
+
+            message: "Program not recognized."
+
+        };
 
     }
 
-    return null;
+    return {
+
+        input,
+
+        recognized: true,
+
+        program: match,
+
+        message: `${match.displayName} recognized.`
+
+    };
 
 }

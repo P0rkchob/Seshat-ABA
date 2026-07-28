@@ -1,0 +1,1 @@
+export { validatePrograms } from "./programValidator";

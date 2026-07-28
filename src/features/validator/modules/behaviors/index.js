@@ -1,0 +1,1 @@
+export { validateBehaviors } from "./behaviorValidator";

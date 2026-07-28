@@ -1,37 +1,19 @@
 import { matchProgram } from "./programMatcher";
-import { matchKeywords } from "./keywordMatcher";
-import { classifyCategory } from "./categoryClassifier";
-import { scoreConfidence } from "../../scoring/confidenceScore";
 
-export function validatePrograms(text, company) {
+export function validatePrograms(text) {
 
-    const programs = text
+    const findings = text
         .split(",")
-        .map(p => p.trim())
-        .filter(Boolean);
+        .map(item => matchProgram(item.trim()));
 
-    return programs.map(program => {
+    return {
 
-        const exact = matchProgram(program, company);
+        passed: findings.every(item => item.recognized),
 
-        const keywords = matchKeywords(program);
+        score: 100,
 
-        const category = classifyCategory(exact, keywords);
+        findings
 
-        const confidence = scoreConfidence({
-            exact,
-            keywords,
-            category
-        });
-
-        return {
-            input: program,
-            exact,
-            keywords,
-            category,
-            confidence
-        };
-
-    });
+    };
 
 }

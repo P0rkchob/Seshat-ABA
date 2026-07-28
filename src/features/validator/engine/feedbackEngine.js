@@ -1,28 +1,5 @@
-export function generateFeedback(validation){
+export function buildFeedback(result) {
 
-    let feedback=[];
-
-
-    validation.errors.forEach(error=>{
-
-        feedback.push({
-            severity:"warning",
-            message:error
-        });
-
-    });
-
-
-    validation.suggestions.forEach(item=>{
-
-        feedback.push({
-            severity:"suggestion",
-            message:item
-        });
-
-    });
-
-
-    return feedback;
+    return result.findings.map(item => item.message);
 
 }

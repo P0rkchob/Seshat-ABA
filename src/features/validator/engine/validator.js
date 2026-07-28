@@ -1,26 +1,27 @@
-import { validatePrograms } from "../modules/programs/programValidator";
-import { validateList } from "../modules/lists/listValidator";
+import { validatePrograms } from "../modules/programs";
+import { validateConcepts } from "../modules/concepts";
+import { validateBehaviors } from "../modules/behaviors";
 
+export function runValidator(section, text, company) {
 
-export function runValidator({
-    section,
-    text,
-    company
-}) {
+    switch (section) {
 
+        case "Programs Run":
+            return validatePrograms(text, company);
 
-  switch (section) {
+        case "Clinical Status":
+            return validateConcepts(text, company);
 
-    case "Programs Run":
-        return validatePrograms(text, company);
+        case "Behaviors":
+            return validateBehaviors(text, company);
 
-    case "Behaviors":
-        return validateBehaviors(text, company);
+        default:
+            return {
+                passed: true,
+                score: 100,
+                findings: []
+            };
 
-    case "Clinical Status":
-        return validateClinicalStatus(text, company);
+    }
 
-    case "Summary":
-        return validateSummary(text, company);
-
-}}
+}

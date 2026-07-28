@@ -1,35 +1,59 @@
 [
- {
-  "id":"manding",
-  "displayName":"Manding",
-  "aliases":[
-    "mand",
-    "requesting",
-    "request"
-  ],
-  "category":"Communication"
- },
+    {
+        "id": "manding",
 
+        "displayName": "Manding",
 
- {
-  "id":"tacting",
-  "displayName":"Tacting",
-  "aliases":[
-    "tact",
-    "labeling",
-    "naming"
-  ],
-  "category":"Communication"
- },
+        "category": "Communication",
 
+        "aliases": [
 
- {
-  "id":"peer_play",
-  "displayName":"Peer Play",
-  "aliases":[
-    "social play",
-    "playing with peers"
-  ],
-  "category":"Social"
- }
+            "Mand",
+
+            "Request",
+
+            "Requesting"
+
+        ],
+
+        "keywords": [
+
+            "request",
+
+            "access",
+
+            "item",
+
+            "want"
+
+        ]
+    },
+
+    {
+        "id": "peer_play",
+
+        "displayName": "Peer Play",
+
+        "category": "Social",
+
+        "aliases": [
+
+            "Social Play",
+
+            "Playing With Peers"
+
+        ],
+
+        "keywords": [
+
+            "play",
+
+            "peer",
+
+            "sharing",
+
+            "turn"
+
+        ]
+    }
 ]
