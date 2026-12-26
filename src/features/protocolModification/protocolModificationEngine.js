@@ -45,7 +45,7 @@ export function calculateUnits(value) {
   return { completeUnits: Math.floor(minutes / 15), remainderMinutes: minutes % 15 };
 }
 
-function clinicalStatusNarrative(f) {
+export function clinicalStatusNarrative(f) {
   const parts = [];
   const presentation = clean(f.clinicalPresentation);
   const observed = clean(f.observedIndicators);
@@ -119,9 +119,9 @@ export function validate97155(form) {
   };
 }
 
-export function generate97155Narrative(f) {
+export function generate97155Narrative(f, options = {}) {
   const paragraphs = [];
-  const clinicalStatus = clinicalStatusNarrative(f);
+  const clinicalStatus = clean(options.clinicalStatusOverride) || clinicalStatusNarrative(f);
   if (clinicalStatus) paragraphs.push(clinicalStatus);
   if (has(f, "protocolReviewed")) paragraphs.push("The protocol component evaluated was " + sentence(f.protocolReviewed));
   if (has(f, "problemEvaluated")) paragraphs.push("The clinical question or barrier addressed was " + sentence(f.problemEvaluated));
