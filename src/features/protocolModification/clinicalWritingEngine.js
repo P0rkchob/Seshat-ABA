@@ -270,7 +270,13 @@ function rewriteTechniqueList(value, seed = "") {
   if (fragments.length < 2 || fragments.some((part) => /[.!?]/.test(part))) return "";
   const items = fragments.map((part) => removeFinalPunctuation(part));
   const list = items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
-  const variations = [\n    `The BCBA trialed ${list} during the session.`,\n    `The session included BCBA trials of ${list}.`,\n    `The BCBA evaluated ${list} as part of the clinical work.`,\n    `Clinical strategies evaluated during the session included ${list}.`,\n    `The BCBA incorporated trials of ${list} during the session.`,\n  ];\n  return variations[stableHash(`${seed}|techniquesAttempted|${value.toLowerCase()}`) % variations.length];
+  const variations = [
+    `The BCBA trialed ${list} during the session.`,
+    `The session included BCBA trials of ${list}.`,
+    `The BCBA evaluated ${list} as part of the clinical work.`,
+    `Clinical strategies evaluated during the session included ${list}.`,
+    `The BCBA incorporated trials of ${list} during the session.`,
+  ];\n  return variations[stableHash(`${seed}|techniquesAttempted|${value.toLowerCase()}`) % variations.length];
 }
 
 /**
