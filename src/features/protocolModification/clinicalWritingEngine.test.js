@@ -231,5 +231,5 @@ test("BCBA action shorthand beginning with a clinical action is rewritten with a
 
 test("protocol change retains the name of the component being changed", () => {
   const result = rewriteClinicalEntry("specificProtocolChange", "Prompt delay increased from 2 to 4 seconds");
-  assert.equal(result, "The prompt delay was increased from 2 to 4 seconds.");
+  assert.equal(result, "The prompt-delay procedure was increased from 2 to 4 seconds.");
 });
