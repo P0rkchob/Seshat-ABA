@@ -48,10 +48,6 @@ function removeFinalPunctuation(value) {
   return cleanText(value).replace(/[.!?]+$/, "").trim();
 }
 
-function lowerFirst(value) {
-  return value ? value.charAt(0).toLowerCase() + value.slice(1) : "";
-}
-
 function deduplicate(fragments) {
   const seen = new Set();
   return fragments.filter((fragment) => {
@@ -102,10 +98,13 @@ export function rewriteClinicalStatus(form = {}) {
     fragments.push(`The client's mood was ${presentation.toLowerCase()} as evidenced by the following direct observations: ${observations}.`);
   }
 
+  const observationText = presentation && observations ? "" : source.observedIndicators;
   const remaining = [
+    observationText,
     source.engagementAndResponse,
     source.caregiverOrStaffReport,
     source.relevantSettingEvents,
+    source.changeFromTypical,
   ].map(normalizeFragment);
 
   fragments.push(...remaining);
