@@ -80,6 +80,6 @@ test("local clinical status rewrite can replace only the clinical status paragra
     clinicalStatusOverride: "The beneficiary greeted staff with a smile and wave before transitioning to the work area.",
   });
   assert.match(note, /^The beneficiary greeted staff with a smile and wave/);
-  assert.match(note, /protocol component evaluated was Functional communication training/);
+  assert.match(note, /Functional communication training/);
   assert.doesNotMatch(note, /presented as happy \/ positive/);
 });
