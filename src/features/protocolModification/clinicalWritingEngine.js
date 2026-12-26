@@ -315,7 +315,14 @@ export function rewriteClinicalEntry(key, value, seed = "") {
   const normalized = normalizeClinicalAbbreviations(raw);
   const fragments = splitClinicalFragments(normalized);
   if (fragments.length > 1 && fragments.every((part) => !/[.!?]/.test(part))) {
-    const items = fragments.map((part) => removeFinalPunctuation(part));
+    let items = fragments.map((part) => removeFinalPunctuation(part));
+    if (key === "clinicalRationale") {
+      items = items.map((item) => item.replace(/^(increase|decrease|reduce|improve|maintain|support|promote|address)\\s+/i, (match) => {
+        const verb = match.trim().toLowerCase();
+        const gerunds = { increase: "increasing", decrease: "decreasing", reduce: "reducing", improve: "improving", maintain: "maintaining", support: "supporting", promote: "promoting", address: "addressing" };
+        return `${gerunds[verb]} `;
+      }));
+    }
     const list = items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
     const subjects = {
       protocolReviewed: ["The protocol components reviewed included", "The BCBA's protocol review addressed", "Review of the treatment protocol focused on", "The session's protocol evaluation covered", "The BCBA examined the following protocol components:"],
