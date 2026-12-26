@@ -99,6 +99,26 @@ test("language recognition reports only explicitly present concepts and does not
   assert.equal(result.detected.some((item) => item.category === "Reinforcement"), false);
 });
 
+
+test("typical-presentation comparison is retained as clinician-authored wording", () => {
+  const result = rewriteClinicalStatus({
+    clinicalPresentation: "Happy / positive",
+    observedIndicators: "smiling and laughing",
+    changeFromTypical: "Client needed fewer verbal prompts than usual to transition.",
+  });
+  assert.match(result, /Client needed fewer verbal prompts than usual to transition/);
+  assert.doesNotMatch(result, /The session information indicated|The beneficiary's presentation varied/);
+});
+
+test("language scan identifies observable behavior words and sequence markers without claiming causation", () => {
+  const result = analyzeClinicalLanguage({
+    observedIndicators: "Client was hitting the table after the instruction.",
+  });
+  assert.ok(result.detected.some((item) => item.category === "Behavior / response" && item.terms.includes("hitting")));
+  assert.ok(result.sequenceMarkers.includes("after"));
+  assert.equal(result.detected.some((item) => item.category === "Function language"), false);
+});
+
 test("empty input is safe and does not require external AI", () => {
   assert.equal(rewriteClinicalStatus({}), "");
   assert.equal(rewriteClinicalStatus(null), "");
