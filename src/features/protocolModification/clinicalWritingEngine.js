@@ -98,7 +98,7 @@ export function rewriteClinicalStatus(form = {}) {
   const observations = removeFinalPunctuation(source.observedIndicators);
 
   if (presentation && observations) {
-    fragments.push(`The client's mood was ${presentation.toLowerCase()} as evidenced by ${lowerFirst(observations)}.`);
+    fragments.push(`The client's mood was ${presentation.toLowerCase()} as evidenced by the following direct observations: ${observations}.`);
   }
 
   const remaining = [
