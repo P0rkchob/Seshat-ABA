@@ -100,11 +100,8 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
           <textarea rows={3} value={form.relevantSettingEvents} placeholder="e.g., Staff reported a schedule change; the usual therapist was absent." onChange={(event) => onChange("relevantSettingEvents", event.target.value)} />
         </label>
         <label className="seshat-97155-field">
-          <span className="seshat-97155-label">Compared with the beneficiary's typical presentation</span>
-          <select value={form.changeFromTypical} onChange={(event) => onChange("changeFromTypical", event.target.value)}>
-            <option value="">Not specified</option>
-            {["No notable change", "Improved", "Increased concerns", "Variable", "Unable to determine"].map((option) => <option key={option} value={option}>{option}</option>)}
-          </select>
+          <span className="seshat-97155-label">How did this compare with the client's typical presentation?</span>
+          <textarea rows={3} value={form.changeFromTypical} placeholder="Describe a specific, observable difference or indicate that no notable difference was observed." onChange={(event) => onChange("changeFromTypical", event.target.value)} />
         </label>
       </div>
       <div className="seshat-97155-writing-actions">
@@ -129,6 +126,9 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
           <ul className="seshat-97155-language-prompts">
             {languageReview.reviewPrompts.map((prompt) => <li key={prompt}>{prompt}</li>)}
           </ul>
+        )}
+        {languageReview.sequenceMarkers.length > 0 && (
+          <p className="seshat-97155-hint">Sequence wording detected: {languageReview.sequenceMarkers.join(", ")}. This identifies wording only; it does not establish a causal or functional relationship.</p>
         )}
       </div>
     </section>
