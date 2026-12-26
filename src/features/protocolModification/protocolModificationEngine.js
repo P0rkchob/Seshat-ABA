@@ -120,5 +120,5 @@ export function generate97155Narrative(f, options = {}) {
   if (has(f, "individualizedNoteConfirmed")) paragraphs.push(`The note was confirmed as individualized to this beneficiary and session: ${clean(f.individualizedNoteConfirmed)}.`);
   add("nextSteps");
   add("additionalNotes");
-  return paragraphs.join("\\n\\n");
+  return paragraphs.join("\n\n");
 }
