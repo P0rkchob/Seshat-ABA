@@ -5,7 +5,7 @@ import {
   initialProtocolModificationForm,
   validate97155,
 } from "./protocolModificationEngine";
-import { rewriteClinicalStatus as rewriteClinicalStatusWithSeshat } from "./clinicalWritingEngine";
+import { analyzeClinicalLanguage, rewriteClinicalStatus as rewriteClinicalStatusWithSeshat } from "./clinicalWritingEngine";
 
 const sections = [
   {
@@ -58,12 +58,12 @@ function Field({ field, value, onChange }) {
 }
 
 const presentationOptions = [
-  "Calm / regulated", "Happy / positive", "Neutral / typical",
-  "Anxious", "Frustrated", "Sad / withdrawn", "Elevated activity",
-  "Variable throughout the session", "Other",
+  "Happy / positive", "Calm / regulated", "Neutral / typical",
+  "Anxious", "Frustrated", "Sad / withdrawn", "Irritable",
+  "Variable throughout the session",
 ];
 
-function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasSeshatRewrite }) {
+function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasSeshatRewrite, languageReview }) {
   return (
     <section className="seshat-97155-card">
       <h2>1. Clinical Status</h2>
@@ -73,16 +73,16 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
       </p>
       <div className="seshat-97155-grid">
         <label className="seshat-97155-field">
-          <span className="seshat-97155-label">How did the beneficiary generally present? <span className="seshat-97155-required">*</span></span>
+          <span className="seshat-97155-label">What was the client's observed mood? <span className="seshat-97155-required">*</span></span>
           <select value={form.clinicalPresentation} onChange={(event) => onChange("clinicalPresentation", event.target.value)}>
             <option value="">Select presentation...</option>
             {presentationOptions.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
         </label>
         <label className="seshat-97155-field">
-          <span className="seshat-97155-label">What did you directly observe? <span className="seshat-97155-required">*</span></span>
-          <span className="seshat-97155-hint">Brief, observable examples: smiling, crying, greeting, vocalizations, motor activity, or transitions.</span>
-          <textarea rows={3} value={form.observedIndicators} placeholder="e.g., smiled when greeted, waved to staff, and independently approached the activity area." onChange={(event) => onChange("observedIndicators", event.target.value)} />
+          <span className="seshat-97155-label">What directly observable examples support that mood? <span className="seshat-97155-required">*</span></span>
+          <span className="seshat-97155-hint">Enter observable examples such as smiling, laughing, crying, quiet speech, or other actions that support the selected mood. Use descriptions of what was seen or heard.</span>
+          <textarea rows={3} value={form.observedIndicators} placeholder="e.g., smiling when greeted, laughing during play, and waving to staff." onChange={(event) => onChange("observedIndicators", event.target.value)} />
         </label>
         <label className="seshat-97155-field">
           <span className="seshat-97155-label">How did the beneficiary engage or respond?</span>
@@ -92,12 +92,12 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
         <label className="seshat-97155-field">
           <span className="seshat-97155-label">What did the caregiver or staff report?</span>
           <span className="seshat-97155-hint">Keep reported information separate from what you personally observed.</span>
-          <textarea rows={3} value={form.caregiverOrStaffReport} placeholder="Optional. Identify who provided the information." onChange={(event) => onChange("caregiverOrStaffReport", event.target.value)} />
+          <textarea rows={3} value={form.caregiverOrStaffReport} placeholder="e.g., Mother reported increased difficulty with transitions at home." onChange={(event) => onChange("caregiverOrStaffReport", event.target.value)} />
         </label>
         <label className="seshat-97155-field">
           <span className="seshat-97155-label">Were there relevant setting events or changes?</span>
           <span className="seshat-97155-hint">Examples: schedule changes, illness reported, medication changes reported, staffing changes, or unusual events.</span>
-          <textarea rows={3} value={form.relevantSettingEvents} placeholder="Optional. Include the source when information was reported." onChange={(event) => onChange("relevantSettingEvents", event.target.value)} />
+          <textarea rows={3} value={form.relevantSettingEvents} placeholder="e.g., Staff reported a schedule change; the usual therapist was absent." onChange={(event) => onChange("relevantSettingEvents", event.target.value)} />
         </label>
         <label className="seshat-97155-field">
           <span className="seshat-97155-label">Compared with the beneficiary's typical presentation</span>
@@ -115,6 +115,22 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
       </div>
       {rewriteMessage && <p className="seshat-97155-writing-status" role="status">{rewriteMessage}</p>}
       {hasSeshatRewrite && <p className="seshat-97155-hint">Seshat's local writing rules generated this draft. Review every sentence for accuracy before use.</p>}
+      <div className="seshat-97155-language-review">
+        <strong>Seshat ABA language scan</strong>
+        <p className="seshat-97155-hint">Recognizes terms explicitly entered in the note. These are not clinical interpretations or inferred relationships.</p>
+        {languageReview.detected.length > 0 ? (
+          <ul className="seshat-97155-language-tags">
+            {languageReview.detected.map((item) => (
+              <li key={item.category}><span>{item.category}</span>{item.terms.join(", ")}</li>
+            ))}
+          </ul>
+        ) : <p className="seshat-97155-hint">No listed ABA terms detected yet. You can still write naturally; this scan is not a required vocabulary list.</p>}
+        {languageReview.reviewPrompts.length > 0 && (
+          <ul className="seshat-97155-language-prompts">
+            {languageReview.reviewPrompts.map((prompt) => <li key={prompt}>{prompt}</li>)}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
@@ -127,6 +143,7 @@ export default function ProtocolModification() {
   const [rewrittenClinicalStatus, setRewrittenClinicalStatus] = useState("");
   const [rewriteMessage, setRewriteMessage] = useState("");
   const review = useMemo(() => validate97155(form), [form]);
+  const languageReview = useMemo(() => analyzeClinicalLanguage(form), [form]);
   const narrative = useMemo(() => generate97155Narrative(form, { clinicalStatusOverride: rewrittenClinicalStatus }), [form, rewrittenClinicalStatus]);
 
 
@@ -187,7 +204,7 @@ export default function ProtocolModification() {
 
       <div className="seshat-97155-layout">
         <section className="seshat-97155-form">
-          <ClinicalStatusSection form={form} onChange={update} onRewrite={rewriteClinicalStatus} rewriteMessage={rewriteMessage} hasSeshatRewrite={Boolean(rewrittenClinicalStatus)} />
+          <ClinicalStatusSection form={form} onChange={update} onRewrite={rewriteClinicalStatus} rewriteMessage={rewriteMessage} hasSeshatRewrite={Boolean(rewrittenClinicalStatus)} languageReview={languageReview} />
           {sections.map((section) => (
             <section className="seshat-97155-card" key={section.title}>
               <h2>{section.title}</h2>
