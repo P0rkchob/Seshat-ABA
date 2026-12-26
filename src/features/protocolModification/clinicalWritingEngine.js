@@ -244,7 +244,7 @@ function rewriteBCBAAction(value, seed) {
 }
 
 function rewriteBeneficiaryResponse(value) {
-  const text = normalizeClinicalAbbreviations(cleanText(value));
+  const text = cleanText(value);
   const promptCount = text.match(/(\d+)\s+verbal prompts?/i);
   const independentTrials = text.match(/(?:independent(?:ly)?\s+(?:during\s+)?(?:the\s+)?(?:last|final)\s+(\d+)\s+trials|(?:last|final)\s+(\d+)\s+trials?\s+independent(?:ly)?)/i);
   if (promptCount && independentTrials) {
