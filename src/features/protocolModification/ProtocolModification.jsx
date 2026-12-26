@@ -210,6 +210,8 @@ export default function ProtocolModification() {
     if (window.confirm("Clear all 97155 entries from this workspace? This cannot be undone.")) {
       setForm({ ...initialProtocolModificationForm });
       setRewrittenClinicalStatus("");
+      setRewrittenNarrative("");
+      setFullRewriteMessage("");
       setRewriteMessage("");
       setCopied(false);
     }
