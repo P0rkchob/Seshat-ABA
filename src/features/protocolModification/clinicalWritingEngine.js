@@ -241,7 +241,7 @@ function rewriteBCBAAction(value, seed) {
     ].join(" ");
   }
   const normalized = normalizeClinicalAbbreviations(cleanText(value));
-  const action = normalized.match(/^(reviewed|evaluated|observed|compared|probed|modeled|demonstrated|adjusted|revised|tested|assessed|monitored|analyzed|modified)\\b/i);
+  const action = normalized.match(/^(reviewed|evaluated|observed|compared|probed|modeled|demonstrated|adjusted|revised|tested|assessed|monitored|analyzed|modified)\b/i);
   if (action) {
     const verb = action[1].toLowerCase();
     const rest = normalized.slice(action[0].length).trim();
@@ -264,7 +264,7 @@ function rewriteBeneficiaryResponse(value) {
 
 function rewriteProtocolChange(value) {
   const text = normalizeClinicalAbbreviations(cleanText(value));
-  const transition = text.match(/^(?:(.+?)\\s+)?(changed|increased|decreased|reduced)\\s+from\\s+(.+?)\\s+to\\s+(.+)/i);
+  const transition = text.match(/^(?:(.+?)\s+)?(changed|increased|decreased|reduced)\s+from\s+(.+?)\s+to\s+(.+)/i);
   if (transition) {
     const subject = removeFinalPunctuation(transition[1] || "protocol").replace(/^./, (letter) => letter.toLowerCase());
     const action = transition[2].toLowerCase();
