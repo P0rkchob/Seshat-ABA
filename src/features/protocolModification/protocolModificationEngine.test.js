@@ -46,7 +46,7 @@ test("narrative includes entered protocol facts without inventing clinical detai
     observedIndicators: "looked toward the speaker",
     specificProtocolChange: "Prompt delay increased from 2 to 4 seconds",
   });
-  assert.match(note, /prompt delay was increased from 2 to 4 seconds/);
+  assert.match(note, /prompt-delay procedure was increased from 2 to 4 seconds/);
   assert.doesNotMatch(note, /aggression|mastered|improved/i);
 });
 
