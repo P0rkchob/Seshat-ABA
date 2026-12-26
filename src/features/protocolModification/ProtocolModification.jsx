@@ -107,13 +107,13 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
           </select>
         </label>
       </div>
-      <div className="seshat-97155-ai-actions">
+      <div className="seshat-97155-writing-actions">
         <button type="button" className="seshat-97155-button primary" onClick={onRewrite}>
           {hasSeshatRewrite ? "Rewrite clinical status again" : "Rewrite with Seshat"}
         </button>
         <span className="seshat-97155-hint">Turns short notes into a natural clinical paragraph. Review and edit the result before using it.</span>
       </div>
-      {rewriteMessage && <p className="seshat-97155-ai-success" role="status">{rewriteMessage}</p>}
+      {rewriteMessage && <p className="seshat-97155-writing-status" role="status">{rewriteMessage}</p>}
       {hasSeshatRewrite && <p className="seshat-97155-hint">Seshat's local writing rules generated this draft. Review every sentence for accuracy before use.</p>}
     </section>
   );
