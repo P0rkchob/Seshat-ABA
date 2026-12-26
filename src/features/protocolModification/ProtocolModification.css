@@ -49,3 +49,8 @@
 .seshat-97155-footer{color:var(--seshat-muted);font-size:11px;text-align:center;padding:22px 8px 4px;line-height:1.5}
 @media(max-width:1000px){.seshat-97155-layout{grid-template-columns:1fr}.seshat-97155-review{position:static}}
 @media(max-width:620px){.seshat-97155-page{padding:16px 12px}.seshat-97155-header{flex-direction:column}.seshat-97155-grid{grid-template-columns:1fr}.seshat-97155-actions{flex-direction:column-reverse}.seshat-97155-button{width:100%}.seshat-97155-card{padding:15px}}
+
+.seshat-97155-ai-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.seshat-97155-ai-actions .seshat-97155-hint{max-width:390px}
+.seshat-97155-ai-error{margin:10px 0 0;color:#b42318;font-size:12px;line-height:1.5}
+.seshat-97155-ai-success{margin:10px 0 0;color:#18794e;font-size:11px;line-height:1.5}
