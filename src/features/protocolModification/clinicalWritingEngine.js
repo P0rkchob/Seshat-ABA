@@ -1,40 +1,40 @@
-const REPORTING_VERBS = /\\b(reported|reports|stated|states|shared|shares|indicated|indicates|noted|notes|according to|per mother|per father|per caregiver|per staff)\\b/i;
+const REPORTING_VERBS = /\b(reported|reports|stated|states|shared|shares|indicated|indicates|noted|notes|according to|per mother|per father|per caregiver|per staff)\b/i;
 
 const ABA_CONCEPTS = [
-  { category: "Antecedent / context", patterns: [/\\bantecedent(?:s)?\\b/i, /\\bsetting event(?:s)?\\b/i, /\\bpreceding event(?:s)?\\b/i, /\\bbefore the behavior\\b/i] },
-  { category: "Behavior / response", patterns: [/\\bbehavior(?:s)?\\b/i, /\\btopograph(?:y|ies)\\b/i, /\\baggression\\b/i, /\\belopement\\b/i, /\\bself[- ]?injur(?:y|ious)\\b/i, /\\bvocal stereotypy\\b/i, /\\bmouthing\\b/i, /\\bproperty destruction\\b/i, /\\bhitt?ing\\b/i, /\\bkicking\\b/i, /\\bbiting\\b/i, /\\bscreaming\\b/i, /\\bthrowing\\b/i, /\\bgrabbing\\b/i, /\\bspitting\\b/i, /\\bcrying\\b/i] },
-  { category: "Consequence / staff response", patterns: [/\\bconsequence(?:s)\\b/i, /\\bredirection\\b/i, /\\bresponse cost\\b/i, /\\bblocking\\b/i, /\\bplanned ignoring\\b/i, /\\bextinction\\b/i, /\\bfollow[- ]through\\b/i] },
-  { category: "Prompting", patterns: [/\\bprompt(?:s|ed|ing)?\\b/i, /\\bgestural prompt\\b/i, /\\bverbal prompt\\b/i, /\\bmodel prompt\\b/i, /\\bphysical prompt\\b/i, /\\bleast[- ]to[- ]most\\b/i, /\\bmost[- ]to[- ]least\\b/i, /\\bprompt fading\\b/i] },
-  { category: "Reinforcement", patterns: [/\\breinforc(?:e|er|ement|ing)\\b/i, /\\btoken economy\\b/i, /\\bdifferential reinforcement\\b/i, /\\bDRA\\b/i, /\\bDRI\\b/i, /\\bDRO\\b/i, /\\bFR[1-9]\\b/i, /\\bVR[1-9]\\b/i, /\\bpraise\\b/i] },
-  { category: "Communication / learning", patterns: [/\\bmand(?:s|ing)?\\b/i, /\\btact(?:s|ing)?\\b/i, /\\bechoic(?:s)?\\b/i, /\\bintraverbal(?:s)?\\b/i, /\\bFCT\\b/i, /\\bPECS\\b/i, /\\bAAC\\b/i, /\\bDTT\\b/i, /\\bNET\\b/i, /\\btask analysis\\b/i] },
-  { category: "Measurement / data", patterns: [/\\bfrequency\\b/i, /\\brate\\b/i, /\\bduration\\b/i, /\\blatency\\b/i, /\\binterval recording\\b/i, /\\bpercentage of opportunities\\b/i, /\\btrial(?:s)?\\b/i, /\\bbaseline\\b/i, /\\bdata(?:set| points)?\\b/i] },
-  { category: "Protocol / treatment", patterns: [/\\bprotocol\\b/i, /\\bmodif(?:y|ied|ication|ications)\\b/i, /\\btreatment plan\\b/i, /\\bmastery criteri(?:on|a)\\b/i, /\\bgeneralization\\b/i, /\\bmaintenance\\b/i] },
-  { category: "Function language", patterns: [/\\battention[- ]maintained\\b/i, /\\bescape[- ]maintained\\b/i, /\\btangible[- ]maintained\\b/i, /\\bautomatically maintained\\b/i, /\\bbehavioral function\\b/i, /\\bfunctional analysis\\b/i] },
+  { category: "Antecedent / context", patterns: [/\bantecedent(?:s)?\b/i, /\bsetting event(?:s)?\b/i, /\bpreceding event(?:s)?\b/i, /\bbefore the behavior\b/i] },
+  { category: "Behavior / response", patterns: [/\bbehavior(?:s)?\b/i, /\btopograph(?:y|ies)\b/i, /\baggression\b/i, /\belopement\b/i, /\bself[- ]?injur(?:y|ious)\b/i, /\bvocal stereotypy\b/i, /\bmouthing\b/i, /\bproperty destruction\b/i, /\bhitt?ing\b/i, /\bkicking\b/i, /\bbiting\b/i, /\bscreaming\b/i, /\bthrowing\b/i, /\bgrabbing\b/i, /\bspitting\b/i, /\bcrying\b/i] },
+  { category: "Consequence / staff response", patterns: [/\bconsequence(?:s)\b/i, /\bredirection\b/i, /\bresponse cost\b/i, /\bblocking\b/i, /\bplanned ignoring\b/i, /\bextinction\b/i, /\bfollow[- ]through\b/i] },
+  { category: "Prompting", patterns: [/\bprompt(?:s|ed|ing)?\b/i, /\bgestural prompt\b/i, /\bverbal prompt\b/i, /\bmodel prompt\b/i, /\bphysical prompt\b/i, /\bleast[- ]to[- ]most\b/i, /\bmost[- ]to[- ]least\b/i, /\bprompt fading\b/i] },
+  { category: "Reinforcement", patterns: [/\breinforc(?:e|er|ement|ing)\b/i, /\btoken economy\b/i, /\bdifferential reinforcement\b/i, /\bDRA\b/i, /\bDRI\b/i, /\bDRO\b/i, /\bFR[1-9]\b/i, /\bVR[1-9]\b/i, /\bpraise\b/i] },
+  { category: "Communication / learning", patterns: [/\bmand(?:s|ing)?\b/i, /\btact(?:s|ing)?\b/i, /\bechoic(?:s)?\b/i, /\bintraverbal(?:s)?\b/i, /\bFCT\b/i, /\bPECS\b/i, /\bAAC\b/i, /\bDTT\b/i, /\bNET\b/i, /\btask analysis\b/i] },
+  { category: "Measurement / data", patterns: [/\bfrequency\b/i, /\brate\b/i, /\bduration\b/i, /\blatency\b/i, /\binterval recording\b/i, /\bpercentage of opportunities\b/i, /\btrial(?:s)?\b/i, /\bbaseline\b/i, /\bdata(?:set| points)?\b/i] },
+  { category: "Protocol / treatment", patterns: [/\bprotocol\b/i, /\bmodif(?:y|ied|ication|ications)\b/i, /\btreatment plan\b/i, /\bmastery criteri(?:on|a)\b/i, /\bgeneralization\b/i, /\bmaintenance\b/i] },
+  { category: "Function language", patterns: [/\battention[- ]maintained\b/i, /\bescape[- ]maintained\b/i, /\btangible[- ]maintained\b/i, /\bautomatically maintained\b/i, /\bbehavioral function\b/i, /\bfunctional analysis\b/i] },
 ];
 
 const SUBJECTIVE_LABELS = [
-  { term: "noncompliant", pattern: /\\bnon[- ]?compliant\\b/i },
-  { term: "manipulative", pattern: /\\bmanipulative\\b/i },
-  { term: "attention-seeking", pattern: /\\battention[- ]seeking\\b/i },
-  { term: "defiant", pattern: /\\bdefiant\\b/i },
-  { term: "lazy", pattern: /\\blazy\\b/i },
-  { term: "aggressive", pattern: /\\baggressive\\b/i },
-  { term: "tantrum", pattern: /\\btantrum(?:s)?\\b/i },
+  { term: "noncompliant", pattern: /\bnon[- ]?compliant\b/i },
+  { term: "manipulative", pattern: /\bmanipulative\b/i },
+  { term: "attention-seeking", pattern: /\battention[- ]seeking\b/i },
+  { term: "defiant", pattern: /\bdefiant\b/i },
+  { term: "lazy", pattern: /\blazy\b/i },
+  { term: "aggressive", pattern: /\baggressive\b/i },
+  { term: "tantrum", pattern: /\btantrum(?:s)?\b/i },
 ];
 
 function cleanText(value) {
   return String(value ?? "")
-    .replace(/\\s+/g, " ")
-    .replace(/\\bcan\\x27t\\b/gi, "cannot")
-    .replace(/\\bwon\\x27t\\b/gi, "will not")
-    .replace(/\\bdidn\\x27t\\b/gi, "did not")
-    .replace(/\\bdoesn\\x27t\\b/gi, "does not")
-    .replace(/\\bdon\\x27t\\b/gi, "do not")
-    .replace(/\\bisn\\x27t\\b/gi, "is not")
-    .replace(/\\bwasn\\x27t\\b/gi, "was not")
-    .replace(/\\bweren\\x27t\\b/gi, "were not")
-    .replace(/\\bcouldn\\x27t\\b/gi, "could not")
-    .replace(/\\bwouldn\\x27t\\b/gi, "would not")
+    .replace(/\s+/g, " ")
+    .replace(/\bcan\x27t\b/gi, "cannot")
+    .replace(/\bwon\x27t\b/gi, "will not")
+    .replace(/\bdidn\x27t\b/gi, "did not")
+    .replace(/\bdoesn\x27t\b/gi, "does not")
+    .replace(/\bdon\x27t\b/gi, "do not")
+    .replace(/\bisn\x27t\b/gi, "is not")
+    .replace(/\bwasn\x27t\b/gi, "was not")
+    .replace(/\bweren\x27t\b/gi, "were not")
+    .replace(/\bcouldn\x27t\b/gi, "could not")
+    .replace(/\bwouldn\x27t\b/gi, "would not")
     .trim();
 }
 
@@ -129,7 +129,8 @@ export function analyzeClinicalLanguage(form = {}) {
     return { category, terms: [...new Set(terms.map((term) => term.toLowerCase()))] };
   }).filter((item) => item.terms.length);
 
-  const sequencePatterns = [/\\bbefore\\b/i, /\\bafter\\b/i, /\\bwhen\\b/i, /\\bfollowing\\b/i, /\\bin response to\\b/i, /\\bprior to\\b/i, /\\bimmediately after\\b/i];\n  const sequenceMarkers = [...new Set(sequencePatterns.filter((pattern) => pattern.test(combined)).map((pattern) => combined.match(pattern)?.[0].toLowerCase()).filter(Boolean))];\n\n  const reviewPrompts = [];
+  const sequencePatterns = [/\bbefore\b/i, /\bafter\b/i, /\bwhen\b/i, /\bfollowing\b/i, /\bin response to\b/i, /\bprior to\b/i, /\bimmediately after\b/i];
+  const sequenceMarkers = [...new Set(sequencePatterns.filter((pattern) => pattern.test(combined)).map((pattern) => combined.match(pattern)?.[0].toLowerCase()).filter(Boolean))];\n\n  const reviewPrompts = [];
   if (cleanText(source.clinicalPresentation) && !cleanText(source.observedIndicators)) {
     reviewPrompts.push("Add directly observed examples before using the selected mood in the opening evidence statement.");
   }
