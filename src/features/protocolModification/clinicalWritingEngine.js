@@ -219,7 +219,10 @@ function normalizeClinicalAbbreviations(value) {
     .replace(/\bindep(?:endent)?\.?\b/gi, "independently")
     .replace(/\bverbal prompts?\b/gi, "verbal prompts")
     .replace(/\btable work\b/gi, "table-based instruction")
-    .replace(/\bprompt delay\b/gi, "prompt-delay procedure");
+    .replace(/\bprompt delay\b/gi, "prompt-delay procedure")
+    .replace(/\b(\d+)\s+verbal prompts?\b/gi, (_, count) => `${numberText(count)} verbal prompts`)
+    .replace(/\b(\d+)\s+trials?\b/gi, (_, count) => `${numberText(count)} trials`)
+    .replace(/\b(\d+)\s+opportunities\b/gi, (_, count) => `${numberText(count)} opportunities`);
 }
 
 function rewriteBCBAAction(value, seed) {
@@ -262,12 +265,12 @@ function rewriteProtocolChange(value) {
   return "";
 }
 
-function rewriteTechniqueList(value) {
+function rewriteTechniqueList(value, seed = "") {
   const fragments = splitClinicalFragments(normalizeClinicalAbbreviations(cleanText(value)));
   if (fragments.length < 2 || fragments.some((part) => /[.!?]/.test(part))) return "";
   const items = fragments.map((part) => removeFinalPunctuation(part));
   const list = items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
-  return `The BCBA trialed ${list} during the session.`;
+  const variations = [\n    `The BCBA trialed ${list} during the session.`,\n    `The session included BCBA trials of ${list}.`,\n    `The BCBA evaluated ${list} as part of the clinical work.`,\n    `Clinical strategies evaluated during the session included ${list}.`,\n    `The BCBA incorporated trials of ${list} during the session.`,\n  ];\n  return variations[stableHash(`${seed}|techniquesAttempted|${value.toLowerCase()}`) % variations.length];
 }
 
 /**
@@ -291,7 +294,7 @@ export function rewriteClinicalEntry(key, value, seed = "") {
     if (structured) return structured;
   }
   if (key === "techniquesAttempted") {
-    const structured = rewriteTechniqueList(raw);
+    const structured = rewriteTechniqueList(raw, seed);
     if (structured) return structured;
   }
   const normalized = normalizeClinicalAbbreviations(raw);
@@ -300,19 +303,23 @@ export function rewriteClinicalEntry(key, value, seed = "") {
     const items = fragments.map((part) => removeFinalPunctuation(part));
     const list = items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
     const subjects = {
-      protocolReviewed: "The protocol components reviewed included",
-      problemEvaluated: "The clinical questions evaluated included",
-      evidenceReviewed: "The evidence reviewed included",
-      baselineOrRecentData: "The available baseline or recent data included",
-      clinicalRationale: "The documented clinical considerations included",
-      implementationOrDemonstration: "The procedure was demonstrated through",
-      treatmentOutcome: "The observed outcomes included",
-      responseToSignificantOthers: "The beneficiary's interactions with significant others included",
-      progressTowardGoals: "Progress toward treatment goals included",
-      nextSteps: "Planned follow-up activities include",
-      additionalNotes: "Additional session details included",
+      protocolReviewed: ["The protocol components reviewed included", "The BCBA's protocol review addressed", "Review of the treatment protocol focused on", "The session's protocol evaluation covered", "The BCBA examined the following protocol components:"],
+      problemEvaluated: ["The clinical questions evaluated included", "The BCBA's clinical review focused on", "The primary clinical concerns examined were", "Evaluation during the session addressed", "The clinical questions considered included"],
+      evidenceReviewed: ["The evidence reviewed included", "The BCBA considered the following clinical evidence:", "Clinical review incorporated", "The information examined during the session included", "The clinical record review addressed"],
+      baselineOrRecentData: ["The available baseline or recent data included", "Review of recent data focused on", "The data considered during the session included", "The BCBA reviewed the following baseline or recent information:", "Recent measurement information included"],
+      clinicalRationale: ["The documented clinical considerations included", "The clinical rationale focused on", "The action was considered in relation to", "The clinical decision was informed by", "The rationale documented for this work included"],
+      implementationOrDemonstration: ["The procedure was demonstrated through", "The BCBA modeled the procedure using", "Implementation or demonstration involved", "The procedure was practiced through", "The BCBA demonstrated the following components:"],
+      treatmentOutcome: ["The observed outcomes included", "Session outcomes included", "The outcome information documented was", "The clinical results observed included", "The session produced the following observed outcomes:"],
+      responseToSignificantOthers: ["The beneficiary's interactions with significant others included", "Responses during interactions with significant others included", "The beneficiary responded to significant others by", "Interactions with significant others involved", "The observed responses to significant others included"],
+      progressTowardGoals: ["Progress toward treatment goals included", "Goal-related progress was reflected in", "The session provided evidence of progress through", "Progress documented for current goals included", "The beneficiary demonstrated goal-related progress through"],
+      nextSteps: ["Planned follow-up activities include", "The next clinical steps are to", "Ongoing monitoring will address", "The BCBA plans to", "Follow-up will focus on"],
+      additionalNotes: ["Additional session details included", "Other relevant clinical information included", "The note also documents", "Additional information from the session included", "Other session-specific details were"],
     };
-    if (subjects[key]) return `${subjects[key]} ${list}.`;
+    if (subjects[key]) {
+      const options = subjects[key];
+      const lead = options[stableHash(`${seed}|${key}|${raw.toLowerCase()}`) % options.length];
+      return `${lead} ${list}.`;
+    }
   }
   return normalizeGrammar(normalized);
 }
