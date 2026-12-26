@@ -125,7 +125,7 @@ export default function ProtocolModification() {
   }
 
   return (
-    <main className="seshat-97155-page">
+    <div className="seshat-97155-page">
       <header className="seshat-97155-header">
         <div>
           <div className="seshat-97155-eyebrow">SESHAT-ABA · DOCUMENTATION WORKSPACE</div>
@@ -206,6 +206,6 @@ export default function ProtocolModification() {
         </aside>
       </div>
       <footer className="seshat-97155-footer">Draft only · Verify all facts, dates, time, clinical judgments, and current payer requirements before signing or submitting.</footer>
-    </main>
+    </div>
   );
 }
