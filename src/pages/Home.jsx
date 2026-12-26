@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "../styles/home.css";
 function Home() {
   return (
@@ -28,13 +29,9 @@ function Home() {
 
           <div className="hero-buttons">
 
-            <button>
-              Start Building
-            </button>
+            <Link className="home-action" to="/dashboard">Start Building</Link>
 
-            <button className="secondary">
-              View Demo
-            </button>
+            <Link className="home-action secondary" to="/documentation">View Demo</Link>
 
           </div>
 
@@ -199,9 +196,7 @@ Keeper of Knowledge
         </h2>
 
 
-        <button>
-          Enter Seshat
-        </button>
+        <Link className="home-action" to="/dashboard">Enter Seshat</Link>
 
 
       </section>
