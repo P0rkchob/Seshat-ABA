@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import "./ProtocolModification.css";
 import {
-  calculateUnits,
   generate97155Narrative,
   initialProtocolModificationForm,
   validate97155,
