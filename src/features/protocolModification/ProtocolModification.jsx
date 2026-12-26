@@ -5,7 +5,7 @@ import {
   initialProtocolModificationForm,
   validate97155,
 } from "./protocolModificationEngine";
-import { analyzeClinicalLanguage, rewriteClinicalStatus as rewriteClinicalStatusWithSeshat } from "./clinicalWritingEngine";
+import { analyzeABARelationships, analyzeClinicalLanguage, rewriteClinicalStatus as rewriteClinicalStatusWithSeshat } from "./clinicalWritingEngine";
 
 const sections = [
   {
@@ -63,7 +63,7 @@ const presentationOptions = [
   "Variable throughout the session",
 ];
 
-function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasSeshatRewrite, languageReview }) {
+function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasSeshatRewrite, languageReview, relationshipReview }) {
   return (
     <section className="seshat-97155-card">
       <h2>1. Clinical Status</h2>
@@ -130,6 +130,14 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
         {languageReview.sequenceMarkers.length > 0 && (
           <p className="seshat-97155-hint">Sequence wording detected: {languageReview.sequenceMarkers.join(", ")}. This identifies wording only; it does not establish a causal or functional relationship.</p>
         )}
+        <div className="seshat-97155-relationship-review">
+          <strong>ABA relationship review</strong>
+          <p className="seshat-97155-hint">Checks for documentation of context, observable behavior, intervention, and beneficiary response. It does not assign function or claim causation.</p>
+          <ul className="seshat-97155-relationship-list">
+            {relationshipReview.components.map((item) => <li key={item.id}><span aria-hidden="true">{item.present ? "✓" : "○"}</span>{item.label}</li>)}
+          </ul>
+          {relationshipReview.reviewPrompts.map((prompt) => <p className="seshat-97155-relationship-prompt" key={prompt}>{prompt}</p>)}
+        </div>
       </div>
     </section>
   );
@@ -144,6 +152,7 @@ export default function ProtocolModification() {
   const [rewriteMessage, setRewriteMessage] = useState("");
   const review = useMemo(() => validate97155(form), [form]);
   const languageReview = useMemo(() => analyzeClinicalLanguage(form), [form]);
+  const relationshipReview = useMemo(() => analyzeABARelationships(form), [form]);
   const narrative = useMemo(() => generate97155Narrative(form, { clinicalStatusOverride: rewrittenClinicalStatus }), [form, rewrittenClinicalStatus]);
 
 
@@ -204,7 +213,7 @@ export default function ProtocolModification() {
 
       <div className="seshat-97155-layout">
         <section className="seshat-97155-form">
-          <ClinicalStatusSection form={form} onChange={update} onRewrite={rewriteClinicalStatus} rewriteMessage={rewriteMessage} hasSeshatRewrite={Boolean(rewrittenClinicalStatus)} languageReview={languageReview} />
+          <ClinicalStatusSection form={form} onChange={update} onRewrite={rewriteClinicalStatus} rewriteMessage={rewriteMessage} hasSeshatRewrite={Boolean(rewrittenClinicalStatus)} languageReview={languageReview} relationshipReview={relationshipReview} />
           {sections.map((section) => (
             <section className="seshat-97155-card" key={section.title}>
               <h2>{section.title}</h2>
