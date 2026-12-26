@@ -12,15 +12,16 @@ test("clinical status combines brief answers and separates direct observation fr
   const note = generate97155Narrative({
     ...initialProtocolModificationForm,
     clinicalPresentation: "Happy / positive",
-    observedIndicators: "smiled when greeted and waved to staff",
+    observedIndicators: "smiling when greeted and waving to staff",
     engagementAndResponse: "transitioned to the table with one verbal prompt",
     caregiverOrStaffReport: "mother reported disrupted sleep the prior evening",
     relevantSettingEvents: "the usual therapist was absent",
   });
-  assert.match(note, /presented as happy \/ positive, as evidenced by smiled when greeted and waved to staff/);
-  assert.match(note, /Regarding participation/);
-  assert.match(note, /Caregiver\/staff report: mother reported disrupted sleep/);
-  assert.match(note, /Relevant contextual information included the usual therapist was absent/);
+  assert.match(note, /The client's mood was happy \/ positive as evidenced by the following direct observations: smiling when greeted and waving to staff/);
+  assert.match(note, /transitioned to the table with one verbal prompt/);
+  assert.match(note, /mother reported disrupted sleep the prior evening/);
+  assert.match(note, /the usual therapist was absent/);
+  assert.doesNotMatch(note, /Regarding participation|Caregiver\/staff report:|Relevant contextual information included/);
   assert.doesNotMatch(note, /Date of service|Rendering provider|Beneficiary:/);
 });
 
