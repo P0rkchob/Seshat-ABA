@@ -1,4 +1,4 @@
-import { rewriteClinicalStatus } from "./clinicalWritingEngine.js";
+import { buildClinicalSentence, rewriteClinicalStatus } from "./clinicalWritingEngine.js";
 
 export const initialProtocolModificationForm = {
   // Retained for a future optional service-details overlay. These fields are not
@@ -95,23 +95,30 @@ export function validate97155(form) {
 
 export function generate97155Narrative(f, options = {}) {
   const paragraphs = [];
+  const seed = Object.entries(f || {}).filter(([, value]) => clean(value)).map(([key, value]) => `${key}:${clean(value)}`).join("|");
   const clinicalStatus = clean(options.clinicalStatusOverride) || clinicalStatusNarrative(f);
   if (clinicalStatus) paragraphs.push(clinicalStatus);
-  if (has(f, "protocolReviewed")) paragraphs.push("The protocol component evaluated was " + sentence(f.protocolReviewed));
-  if (has(f, "problemEvaluated")) paragraphs.push("The clinical question or barrier addressed was " + sentence(f.problemEvaluated));
-  const evidence = [f.evidenceReviewed, f.baselineOrRecentData].filter((value) => clean(value));
-  if (evidence.length) paragraphs.push("Clinical evidence reviewed: " + evidence.map(sentence).join(" "));
-  if (has(f, "bcbaAction")) paragraphs.push("Clinical activity: " + sentence(f.bcbaAction));
-  if (has(f, "specificProtocolChange")) paragraphs.push("Protocol addition or change: " + sentence(f.specificProtocolChange));
-  if (has(f, "clinicalRationale")) paragraphs.push("Clinical rationale: " + sentence(f.clinicalRationale));
-  if (has(f, "implementationOrDemonstration")) paragraphs.push("Implementation or demonstration: " + sentence(f.implementationOrDemonstration));
-  if (has(f, "techniquesAttempted")) paragraphs.push("Techniques attempted: " + sentence(f.techniquesAttempted));
-  if (has(f, "beneficiaryResponse")) paragraphs.push("Beneficiary response: " + sentence(f.beneficiaryResponse));
-  if (has(f, "treatmentOutcome")) paragraphs.push("Treatment outcome: " + sentence(f.treatmentOutcome));
-  if (has(f, "responseToSignificantOthers")) paragraphs.push("Response to significant others: " + sentence(f.responseToSignificantOthers));
-  if (has(f, "progressTowardGoals")) paragraphs.push("Progress toward treatment goals: " + sentence(f.progressTowardGoals));
-  if (has(f, "individualizedNoteConfirmed")) paragraphs.push("Individualized note confirmation: " + clean(f.individualizedNoteConfirmed) + ".");
-  if (has(f, "nextSteps")) paragraphs.push("Plan: " + sentence(f.nextSteps));
-  if (has(f, "additionalNotes")) paragraphs.push("Additional clinical information: " + sentence(f.additionalNotes));
-  return paragraphs.join("\n\n");
+
+  const add = (key) => {
+    const value = buildClinicalSentence(key, f[key], seed);
+    if (value) paragraphs.push(value);
+  };
+
+  add("protocolReviewed");
+  add("problemEvaluated");
+  const evidence = [f.evidenceReviewed, f.baselineOrRecentData].filter((value) => clean(value)).map((value) => clean(value));
+  if (evidence.length) paragraphs.push(`The clinical evidence reviewed included: ${evidence.join("; ")}.`);
+  add("bcbaAction");
+  add("specificProtocolChange");
+  add("clinicalRationale");
+  add("implementationOrDemonstration");
+  add("techniquesAttempted");
+  add("beneficiaryResponse");
+  add("treatmentOutcome");
+  add("responseToSignificantOthers");
+  add("progressTowardGoals");
+  if (has(f, "individualizedNoteConfirmed")) paragraphs.push(`The note was confirmed as individualized to this beneficiary and session: ${clean(f.individualizedNoteConfirmed)}.`);
+  add("nextSteps");
+  add("additionalNotes");
+  return paragraphs.join("\\n\\n");
 }
