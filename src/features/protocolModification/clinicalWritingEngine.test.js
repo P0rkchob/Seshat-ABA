@@ -1,54 +1,108 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rewriteClinicalStatus, clinicalWritingEngineInfo } from "./clinicalWritingEngine.js";
+import {
+  rewriteClinicalStatus,
+  analyzeClinicalLanguage,
+  clinicalWritingEngineInfo,
+} from "./clinicalWritingEngine.js";
 
-test("local engine builds a clinical paragraph and keeps observation separate from caregiver report", () => {
+test("opening sentence uses the selected mood and direct observation examples", () => {
   const result = rewriteClinicalStatus({
     clinicalPresentation: "Happy / positive",
-    observedIndicators: "smiled when greeted, waved to staff, and bounced on the trampoline",
-    engagementAndResponse: "independently requested a magic carpet ride",
-    caregiverOrStaffReport: "Mother reported increased difficulty with transitions at home",
-    relevantSettingEvents: "the usual therapist was absent",
-    changeFromTypical: "Variable",
+    observedIndicators: "smiling when greeted, laughing during play, and waving to staff.",
   });
-
-  assert.match(result, /overall presentation was described as happy \/ positive/i);
-  assert.match(result, /Direct observations included: Smiled when greeted/);
-  assert.match(result, /Engagement and response included: Independently requested/);
-  assert.match(result, /Mother reported increased difficulty with transitions at home/);
-  assert.match(result, /Relevant setting information: The usual therapist was absent/);
-  assert.match(result, /selected comparison.*"variable"/i);
+  assert.equal(
+    result,
+    "The client's mood was happy / positive as evidenced by smiling when greeted, laughing during play, and waving to staff."
+  );
 });
 
-test("local engine expands common contractions without changing the reported event", () => {
+test("no canned lead-in sentences are added to the remaining clinical status details", () => {
   const result = rewriteClinicalStatus({
-    observedIndicators: "client didn't leave the activity area",
+    clinicalPresentation: "Calm / regulated",
+    observedIndicators: "sitting at the table and speaking in a quiet voice",
+    engagementAndResponse: "Client independently requested a break and returned to the activity.",
+    caregiverOrStaffReport: "Mother reported increased difficulty with transitions at home.",
+    relevantSettingEvents: "The usual therapist was absent.",
   });
-  assert.match(result, /did not leave the activity area/i);
+  assert.match(result, /^The client's mood was calm \/ regulated as evidenced by sitting at the table/);
+  assert.match(result, /Client independently requested a break/);
+  assert.match(result, /Mother reported increased difficulty with transitions at home/);
+  assert.match(result, /The usual therapist was absent/);
+  assert.doesNotMatch(result, /Direct observations included|Engagement and response included|Caregiver\/staff report:|Relevant setting information:/i);
 });
 
-test("local engine returns an empty string when no clinical status details are entered", () => {
+test("the mood statement is not generated without direct evidence", () => {
+  const result = rewriteClinicalStatus({
+    clinicalPresentation: "Happy / positive",
+    observedIndicators: "",
+    engagementAndResponse: "Client independently requested a break.",
+  });
+  assert.equal(result, "Client independently requested a break.");
+  const review = analyzeClinicalLanguage({
+    clinicalPresentation: "Happy / positive",
+    observedIndicators: "",
+  });
+  assert.match(review.reviewPrompts.join(" "), /Add directly observed examples/);
+});
+
+test("the engine preserves clinician wording while normalizing whitespace and common contractions", () => {
+  const result = rewriteClinicalStatus({
+    clinicalPresentation: "Neutral / typical",
+    observedIndicators: "looking toward the instructor",
+    engagementAndResponse: "Client didn't leave the activity area.",
+  });
+  assert.match(result, /The client's mood was neutral \/ typical as evidenced by looking toward the instructor\./);
+  assert.match(result, /Client did not leave the activity area\./);
+});
+
+test("duplicate fragments are removed without adding clinical details", () => {
+  const result = rewriteClinicalStatus({
+    clinicalPresentation: "Frustrated",
+    observedIndicators: "crying and pushing materials away",
+    engagementAndResponse: "crying and pushing materials away",
+  });
+  assert.equal(
+    result,
+    "The client's mood was frustrated as evidenced by crying and pushing materials away."
+  );
+  assert.doesNotMatch(result, /aggression|noncompliance|improved|function/i);
+});
+
+test("ABA language scan recognizes explicit antecedent, behavior, consequence, prompt, reinforcement, and data terms", () => {
+  const result = analyzeClinicalLanguage({
+    bcbaAction: "Reviewed antecedent strategies, redirection, verbal prompting, and DRA.",
+    baselineOrRecentData: "Frequency data were reviewed across 10 trials.",
+  });
+  const categories = result.detected.map((item) => item.category);
+  assert.ok(categories.includes("Antecedent / context"));
+  assert.ok(categories.includes("Consequence / staff response"));
+  assert.ok(categories.includes("Prompting"));
+  assert.ok(categories.includes("Reinforcement"));
+  assert.ok(categories.includes("Measurement / data"));
+});
+
+test("language scan flags subjective labels and unattributed caregiver reports for clinician review", () => {
+  const result = analyzeClinicalLanguage({
+    caregiverOrStaffReport: "increased difficulty at home",
+    bcbaAction: "Client was noncompliant and manipulative.",
+  });
+  assert.match(result.reviewPrompts.join(" "), /source is not explicit/i);
+  assert.match(result.reviewPrompts.join(" "), /noncompliant, manipulative/i);
+});
+
+test("language recognition reports only explicitly present concepts and does not infer relationships", () => {
+  const result = analyzeClinicalLanguage({
+    observedIndicators: "Client hit the table after the instruction.",
+  });
+  assert.equal(result.detected.some((item) => item.category === "Function language"), false);
+  assert.equal(result.detected.some((item) => item.category === "Reinforcement"), false);
+});
+
+test("empty input is safe and does not require external AI", () => {
   assert.equal(rewriteClinicalStatus({}), "");
   assert.equal(rewriteClinicalStatus(null), "");
-});
-
-test("local engine does not create presentation or behavior facts that were not entered", () => {
-  const result = rewriteClinicalStatus({
-    observedIndicators: "looked toward the instructor",
-  });
-  assert.match(result, /looked toward the instructor/i);
-  assert.doesNotMatch(result, /happy|aggressive|compliant|improved|mastered/i);
-});
-
-test("local engine labels unattributed report details and preserves explicit source attribution", () => {
-  const unattributed = rewriteClinicalStatus({ caregiverOrStaffReport: "increased difficulty with bedtime" });
-  const attributed = rewriteClinicalStatus({ caregiverOrStaffReport: "Father reported a later bedtime this week" });
-  assert.match(unattributed, /Caregiver\/staff report:/);
-  assert.match(attributed, /Father reported a later bedtime this week/);
-  assert.doesNotMatch(attributed, /Caregiver\/staff report: Father reported/);
-});
-
-test("engine metadata makes the absence of external AI explicit", () => {
+  assert.equal(analyzeClinicalLanguage(null).detected.length, 0);
   assert.equal(clinicalWritingEngineInfo.externalServicesRequired, false);
-  assert.equal(clinicalWritingEngineInfo.mode, "local-rules");
+  assert.equal(clinicalWritingEngineInfo.mode, "local-rules-and-lexical-analysis");
 });
