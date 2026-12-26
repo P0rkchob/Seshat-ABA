@@ -105,7 +105,10 @@ export function rewriteClinicalStatus(form = {}) {
     source.caregiverOrStaffReport,
     source.relevantSettingEvents,
     source.changeFromTypical,
-  ].map(normalizeFragment);
+  ].map(normalizeFragment).filter((fragment) => {
+    const fragmentText = removeFinalPunctuation(fragment).toLowerCase();
+    return !(presentation && observations && fragmentText === observations.toLowerCase());
+  });
 
   fragments.push(...remaining);
   return deduplicate(fragments).join(" ");
