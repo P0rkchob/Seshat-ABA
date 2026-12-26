@@ -108,7 +108,7 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
         </label>
       </div>
       <div className="seshat-97155-ai-actions">
-        <button type="button" className="seshat-97155-button primary" onClick={onRewrite} disabled={isRewriting}>
+        <button type="button" className="seshat-97155-button primary" onClick={onRewrite}>
           {hasSeshatRewrite ? "Rewrite clinical status again" : "Rewrite with Seshat"}
         </button>
         <span className="seshat-97155-hint">Turns short notes into a natural clinical paragraph. Review and edit the result before using it.</span>
