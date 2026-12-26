@@ -58,3 +58,15 @@ Review the current TRICARE Operations Manual, Chapter 18, Section 3 and applicab
 The local writer now performs conservative grammar cleanup (spacing around punctuation, capitalization, common contraction expansion, and terminal punctuation). It uses multiple sentence structures for protocol review, clinical question, BCBA action, protocol change, rationale, implementation, techniques, beneficiary response, outcomes, progress, and follow-up. Selection is stable for a given note so the preview does not flicker; differences in note content provide variation across notes. The templates frame the entered information and do not add new clinical facts. The single opening Clinical Status mood/evidence sentence remains standardized.
 
 The ABA relationship review checks whether context/sequence wording, an observable behavior, an intervention or staff response, and a beneficiary response/outcome are represented. It flags possible missing elements and detects some explicit within-sentence links. It does not prove that events are functionally related, establish causation, or assign behavioral function. Clinicians must verify the sequence and all generated wording.
+
+
+### Whole-note rewriting and field-aware sentence construction
+
+The 97155 workspace now includes **Rewrite all sections with Seshat**. It processes the entered information across the protocol review, clinical question, evidence/data, BCBA action, protocol change, rationale, implementation, techniques, beneficiary response, outcomes, progress, and follow-up fields. It converts supported shorthand and comma-separated details into complete sentences, organizes related details, applies conservative grammar cleanup, and uses stable variations in sentence structure. Editing any field clears the prior whole-note rewrite so the displayed draft cannot silently retain stale text.
+
+Examples of supported transformations include:
+- `prompt delay, table work, 2 verbal prompts, independent last 3 trials` → two sentences describing the prompt-delay procedure during table-based instruction and the recorded prompt/trial response.
+- `visual schedule, first-then strategy, DRA` → a complete sentence describing the techniques trialed, with several alternative sentence structures.
+- `increased from 2 seconds to 4 seconds` → a complete sentence that preserves the entered before/after values.
+
+This is a field-aware, deterministic rules engine, not an AI language model. It only restructures shorthand when a supported pattern is recognized. Ambiguous entries are not assigned an invented subject, function, reason, or outcome; they may remain close to the original wording and require clinician editing. The rewrite action is a draft-generation step, not an automatic clinical review or approval. The clinician must review every sentence and correct any interpretation that does not match the session.
