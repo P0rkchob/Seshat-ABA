@@ -117,11 +117,11 @@ const SENTENCE_PATTERNS = {
     (v) => `The clinical focus for this review was ${v}.`,
   ],
   bcbaAction: [
-    (v) => `The BCBA's clinical activity included ${v}.`,
-    (v) => `During the session, the BCBA ${v}.`,
+    (v) => `The BCBA's clinical activity included the following: ${v}.`,
+    (v) => `During the session, the BCBA documented the following activity: ${v}.`,
     (v) => `The BCBA completed the following protocol-focused activity: ${v}.`,
-    (v) => `Clinical work during the session involved ${v}.`,
-    (v) => `As part of the clinical evaluation, the BCBA ${v}.`,
+    (v) => `Clinical work during the session included: ${v}.`,
+    (v) => `As part of the clinical evaluation, the BCBA documented: ${v}.`,
   ],
   specificProtocolChange: [
     (v) => `The protocol adjustment evaluated or implemented was: ${v}.`,
@@ -152,10 +152,10 @@ const SENTENCE_PATTERNS = {
     (v) => `The techniques evaluated in practice included ${v}.`,
   ],
   beneficiaryResponse: [
-    (v) => `The beneficiary responded by ${v}.`,
+    (v) => `The beneficiary's response was documented as follows: ${v}.`,
     (v) => `The beneficiary's observable response included ${v}.`,
-    (v) => `Following the clinical activity, the beneficiary ${v}.`,
-    (v) => `The response observed from the beneficiary was ${v}.`,
+    (v) => `The beneficiary's response following the clinical activity was: ${v}.`,
+    (v) => `The observed beneficiary response was: ${v}.`,
     (v) => `The beneficiary demonstrated the following response: ${v}.`,
   ],
   treatmentOutcome: [
@@ -215,13 +215,13 @@ export function buildClinicalSentence(key, value, seed = "") {
 export function analyzeABARelationships(form = {}) {
   const source = form && typeof form === "object" ? form : {};
   const antecedentText = [source.problemEvaluated, source.evidenceReviewed, source.baselineOrRecentData, source.relevantSettingEvents].map(cleanText).join(" ");
-  const behaviorText = [source.problemEvaluated, source.evidenceReviewed, source.baselineOrRecentData, source.bcbaAction, source.techniquesAttempted, source.beneficiaryResponse, source.treatmentOutcome].map(cleanText).join(" ");
+  const behaviorText = [source.observedIndicators, source.problemEvaluated, source.evidenceReviewed, source.baselineOrRecentData, source.bcbaAction, source.techniquesAttempted, source.beneficiaryResponse, source.treatmentOutcome].map(cleanText).join(" ");
   const interventionText = [source.bcbaAction, source.specificProtocolChange, source.implementationOrDemonstration, source.techniquesAttempted].map(cleanText).join(" ");
   const responseText = [source.beneficiaryResponse, source.treatmentOutcome, source.progressTowardGoals].map(cleanText).join(" ");
   const antecedentPatterns = /\b(before|after|when|following|prior to|in response to|immediately after|upon|during)\b/i;
   const behaviorPatterns = /\b(behavior|aggression|elopement|self[- ]?injury|mouthing|hitting|kicking|biting|screaming|throwing|grabbing|spitting|crying|vocal stereotypy|property destruction)\b/i;
   const interventionPatterns = /\b(redirection|prompt(?:ed|ing)?|reinforc(?:e|ement|ing)|DRA|DRI|DRO|blocking|planned ignoring|extinction|FCT|functional communication|token economy|visual schedule|choice making|response interruption|model(?:ed|ing)?)\b/i;
-  const responsePatterns = /\b(increased|decreased|remained|completed|requested|communicated|transitioned|returned|tolerated|拒|responded|engaged|continued|stopped|initiated|required|independently)\b/i;
+  const responsePatterns = /\b(increased|decreased|remained|completed|requested|communicated|transitioned|returned|tolerated|responded|engaged|continued|stopped|initiated|required|independently)\b/i;
   const components = [
     { id: "antecedent", label: "Antecedent / context", present: Boolean(antecedentText && antecedentPatterns.test(antecedentText)) },
     { id: "behavior", label: "Observable behavior", present: behaviorPatterns.test(behaviorText) },
