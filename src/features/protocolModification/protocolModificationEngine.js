@@ -106,8 +106,8 @@ export function generate97155Narrative(f, options = {}) {
 
   add("protocolReviewed");
   add("problemEvaluated");
-  const evidence = [f.evidenceReviewed, f.baselineOrRecentData].filter((value) => clean(value)).map((value) => clean(value));
-  if (evidence.length) paragraphs.push(`The clinical evidence reviewed included: ${evidence.join("; ")}.`);
+  const evidence = [f.evidenceReviewed, f.baselineOrRecentData].filter((value) => clean(value)).join(", ");
+  if (evidence) paragraphs.push(buildClinicalSentence("evidenceReviewed", evidence, seed));
   add("bcbaAction");
   add("specificProtocolChange");
   add("clinicalRationale");
