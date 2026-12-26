@@ -129,6 +129,9 @@ export function analyzeClinicalLanguage(form = {}) {
   }).filter((item) => item.terms.length);
 
   const reviewPrompts = [];
+  if (cleanText(source.clinicalPresentation) && !cleanText(source.observedIndicators)) {
+    reviewPrompts.push("Add directly observed examples before using the selected mood in the opening evidence statement.");
+  }
   const report = cleanText(source.caregiverOrStaffReport);
   const setting = cleanText(source.relevantSettingEvents);
   if (report && !REPORTING_VERBS.test(report)) {
