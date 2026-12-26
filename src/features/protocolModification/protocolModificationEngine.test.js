@@ -19,8 +19,8 @@ test("clinical status combines brief answers and separates direct observation fr
   });
   assert.match(note, /The client's mood was happy \/ positive as evidenced by the following direct observations: smiling when greeted and waving to staff/);
   assert.match(note, /Transitioned to the table with one verbal prompt/);
-  assert.match(note, /mother reported disrupted sleep the prior evening/);
-  assert.match(note, /the usual therapist was absent/);
+  assert.match(note, /Mother reported disrupted sleep the prior evening/);
+  assert.match(note, /The usual therapist was absent/);
   assert.doesNotMatch(note, /Regarding participation|Caregiver\/staff report:|Relevant contextual information included/);
   assert.doesNotMatch(note, /Date of service|Rendering provider|Beneficiary:/);
 });
