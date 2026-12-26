@@ -266,7 +266,7 @@ function rewriteProtocolChange(value) {
   const text = normalizeClinicalAbbreviations(cleanText(value));
   const transition = text.match(/^(?:(.+?)\\s+)?(changed|increased|decreased|reduced)\\s+from\\s+(.+?)\\s+to\\s+(.+)/i);
   if (transition) {
-    const subject = removeFinalPunctuation(transition[1] || "protocol");
+    const subject = removeFinalPunctuation(transition[1] || "protocol").replace(/^./, (letter) => letter.toLowerCase());
     const action = transition[2].toLowerCase();
     return `The ${subject} was ${action} from ${removeFinalPunctuation(transition[3])} to ${removeFinalPunctuation(transition[4])}.`;
   }
