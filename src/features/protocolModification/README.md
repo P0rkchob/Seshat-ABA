@@ -51,3 +51,10 @@ The clinical status prompts support objective documentation but do not independe
 This feature has no database or API persistence and does not implement authentication, audit logging, encryption at rest, or a HIPAA-compliant hosting environment. Do not enter PHI into a public deployment until the complete application and all connected services have been reviewed and approved for that use.
 
 Review the current TRICARE Operations Manual, Chapter 18, Section 3 and applicable contractor guidance before relying on any checklist item.
+
+
+### Grammar, sentence variation, and ABA relationship review
+
+The local writer now performs conservative grammar cleanup (spacing around punctuation, capitalization, common contraction expansion, and terminal punctuation). It uses multiple sentence structures for protocol review, clinical question, BCBA action, protocol change, rationale, implementation, techniques, beneficiary response, outcomes, progress, and follow-up. Selection is stable for a given note so the preview does not flicker; differences in note content provide variation across notes. The templates frame the entered information and do not add new clinical facts. The single opening Clinical Status mood/evidence sentence remains standardized.
+
+The ABA relationship review checks whether context/sequence wording, an observable behavior, an intervention or staff response, and a beneficiary response/outcome are represented. It flags possible missing elements and detects some explicit within-sentence links. It does not prove that events are functionally related, establish causation, or assign behavioral function. Clinicians must verify the sequence and all generated wording.
