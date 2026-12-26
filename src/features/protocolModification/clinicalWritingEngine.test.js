@@ -233,3 +233,10 @@ test("protocol change retains the name of the component being changed", () => {
   const result = rewriteClinicalEntry("specificProtocolChange", "Prompt delay increased from 2 to 4 seconds");
   assert.equal(result, "The prompt-delay procedure was increased from 2 to 4 seconds.");
 });
+
+
+test("clinical rationale shorthand is converted into grammatical gerund phrasing", () => {
+  const result = rewriteClinicalEntry("clinicalRationale", "increase independence, reduce prompt dependence", "rationale");
+  assert.match(result, /increasing independence/);
+  assert.match(result, /reducing prompt dependence/);
+});
