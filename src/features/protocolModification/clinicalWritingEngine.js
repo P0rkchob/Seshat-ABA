@@ -2,7 +2,7 @@ const REPORTING_VERBS = /\\b(reported|reports|stated|states|shared|shares|indica
 
 const ABA_CONCEPTS = [
   { category: "Antecedent / context", patterns: [/\\bantecedent(?:s)?\\b/i, /\\bsetting event(?:s)?\\b/i, /\\bpreceding event(?:s)?\\b/i, /\\bbefore the behavior\\b/i] },
-  { category: "Behavior / response", patterns: [/\\bbehavior(?:s)?\\b/i, /\\btopograph(?:y|ies)\\b/i, /\\baggression\\b/i, /\\belopement\\b/i, /\\bself[- ]?injur(?:y|ious)\\b/i, /\\bvocal stereotypy\\b/i, /\\bmouthing\\b/i, /\\bproperty destruction\\b/i] },
+  { category: "Behavior / response", patterns: [/\\bbehavior(?:s)?\\b/i, /\\btopograph(?:y|ies)\\b/i, /\\baggression\\b/i, /\\belopement\\b/i, /\\bself[- ]?injur(?:y|ious)\\b/i, /\\bvocal stereotypy\\b/i, /\\bmouthing\\b/i, /\\bproperty destruction\\b/i, /\\bhitt?ing\\b/i, /\\bkicking\\b/i, /\\bbiting\\b/i, /\\bscreaming\\b/i, /\\bthrowing\\b/i, /\\bgrabbing\\b/i, /\\bspitting\\b/i, /\\bcrying\\b/i] },
   { category: "Consequence / staff response", patterns: [/\\bconsequence(?:s)\\b/i, /\\bredirection\\b/i, /\\bresponse cost\\b/i, /\\bblocking\\b/i, /\\bplanned ignoring\\b/i, /\\bextinction\\b/i, /\\bfollow[- ]through\\b/i] },
   { category: "Prompting", patterns: [/\\bprompt(?:s|ed|ing)?\\b/i, /\\bgestural prompt\\b/i, /\\bverbal prompt\\b/i, /\\bmodel prompt\\b/i, /\\bphysical prompt\\b/i, /\\bleast[- ]to[- ]most\\b/i, /\\bmost[- ]to[- ]least\\b/i, /\\bprompt fading\\b/i] },
   { category: "Reinforcement", patterns: [/\\breinforc(?:e|er|ement|ing)\\b/i, /\\btoken economy\\b/i, /\\bdifferential reinforcement\\b/i, /\\bDRA\\b/i, /\\bDRI\\b/i, /\\bDRO\\b/i, /\\bFR[1-9]\\b/i, /\\bVR[1-9]\\b/i, /\\bpraise\\b/i] },
@@ -67,7 +67,7 @@ function collectFormText(form) {
     ["observedIndicators", form.observedIndicators],
     ["engagementAndResponse", form.engagementAndResponse],
     ["caregiverOrStaffReport", form.caregiverOrStaffReport],
-    ["relevantSettingEvents", form.relevantSettingEvents],
+    ["relevantSettingEvents", form.relevantSettingEvents],\n    ["changeFromTypical", form.changeFromTypical],
     ["protocolReviewed", form.protocolReviewed],
     ["problemEvaluated", form.problemEvaluated],
     ["evidenceReviewed", form.evidenceReviewed],
@@ -128,7 +128,7 @@ export function analyzeClinicalLanguage(form = {}) {
     return { category, terms: [...new Set(terms.map((term) => term.toLowerCase()))] };
   }).filter((item) => item.terms.length);
 
-  const reviewPrompts = [];
+  const sequencePatterns = [/\\bbefore\\b/i, /\\bafter\\b/i, /\\bwhen\\b/i, /\\bfollowing\\b/i, /\\bin response to\\b/i, /\\bprior to\\b/i, /\\bimmediately after\\b/i];\n  const sequenceMarkers = [...new Set(sequencePatterns.filter((pattern) => pattern.test(combined)).map((pattern) => combined.match(pattern)?.[0].toLowerCase()).filter(Boolean))];\n\n  const reviewPrompts = [];
   if (cleanText(source.clinicalPresentation) && !cleanText(source.observedIndicators)) {
     reviewPrompts.push("Add directly observed examples before using the selected mood in the opening evidence statement.");
   }
@@ -148,7 +148,7 @@ export function analyzeClinicalLanguage(form = {}) {
     reviewPrompts.push(`Review these potentially subjective labels and add observable definitions or examples where appropriate: ${subjectiveTerms.join(", ")}.`);
   }
 
-  return { detected, reviewPrompts, hasDetectedTerms: detected.length > 0 };
+  return { detected, reviewPrompts, sequenceMarkers, hasDetectedTerms: detected.length > 0 };
 }
 
 export const clinicalWritingEngineInfo = {
