@@ -276,7 +276,8 @@ function rewriteTechniqueList(value, seed = "") {
     `The BCBA evaluated ${list} as part of the clinical work.`,
     `Clinical strategies evaluated during the session included ${list}.`,
     `The BCBA incorporated trials of ${list} during the session.`,
-  ];\n  return variations[stableHash(`${seed}|techniquesAttempted|${value.toLowerCase()}`) % variations.length];
+  ];
+  return variations[stableHash(`${seed}|techniquesAttempted|${value.toLowerCase()}`) % variations.length];
 }
 
 /**
