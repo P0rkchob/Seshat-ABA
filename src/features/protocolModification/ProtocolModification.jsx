@@ -79,7 +79,7 @@ function ClinicalStatusSection({ form, onChange }) {
           </select>
         </label>
         <label className="seshat-97155-field">
-          <span className="seshat-97155-label">What did you directly observe?</span>
+          <span className="seshat-97155-label">What did you directly observe? <span className="seshat-97155-required">*</span></span>
           <span className="seshat-97155-hint">Brief, observable examples: smiling, crying, greeting, vocalizations, motor activity, or transitions.</span>
           <textarea rows={3} value={form.observedIndicators} placeholder="e.g., smiled when greeted, waved to staff, and independently approached the activity area." onChange={(event) => onChange("observedIndicators", event.target.value)} />
         </label>
