@@ -54,3 +54,11 @@
 .seshat-97155-writing-actions .seshat-97155-hint{max-width:390px}
 .seshat-97155-ai-error{margin:10px 0 0;color:#b42318;font-size:12px;line-height:1.5}
 .seshat-97155-writing-status{margin:10px 0 0;color:#18794e;font-size:11px;line-height:1.5}
+
+.seshat-97155-language-review{margin-top:18px;padding:14px;border:1px solid var(--seshat-line);border-radius:10px;background:#f8fafc}
+.seshat-97155-language-review>strong{display:block;font-size:12px;margin-bottom:5px;color:#334155}
+.seshat-97155-language-review .seshat-97155-hint{margin:5px 0}
+.seshat-97155-language-tags,.seshat-97155-language-prompts{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:7px}
+.seshat-97155-language-tags li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:11px;color:#334155}
+.seshat-97155-language-tags li span{font-weight:750;color:var(--seshat-accent)}
+.seshat-97155-language-prompts li{font-size:11px;line-height:1.5;padding:8px 10px;background:#fff8e8;border-left:3px solid #d6a13d;border-radius:0 6px 6px 0;color:#72531b}
