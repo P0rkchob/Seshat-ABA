@@ -5,7 +5,7 @@ import {
   initialProtocolModificationForm,
   validate97155,
 } from "./protocolModificationEngine";
-import { rewriteClinicalStatus } from "./clinicalWritingEngine";
+import { rewriteClinicalStatus as rewriteClinicalStatusWithSeshat } from "./clinicalWritingEngine";
 
 const sections = [
   {
@@ -140,7 +140,7 @@ export default function ProtocolModification() {
   };
 
   function rewriteClinicalStatus() {
-    const result = rewriteClinicalStatus(form);
+    const result = rewriteClinicalStatusWithSeshat(form);
     if (!result) {
       setRewriteMessage("Enter at least one Clinical Status detail before rewriting.");
       return;
