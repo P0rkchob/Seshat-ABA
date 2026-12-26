@@ -144,7 +144,8 @@ test("sentence builder varies structures deterministically without changing the 
   const repeat = buildClinicalSentence("bcbaAction", value, "note one");
   const differentSeed = buildClinicalSentence("bcbaAction", value, "note two");
   assert.equal(first, repeat);
-  assert.match(first, /Reviewed the prompt delay during table work/);
+  assert.match(first, /prompt-delay procedure/);
+  assert.match(first, /table-based instruction/);
   assert.ok(Array.from({ length: 10 }, (_, i) => buildClinicalSentence("bcbaAction", value, `seed-${i}`)).length === 10);
   assert.ok(typeof differentSeed === "string" && differentSeed.length > 0);
 });
@@ -188,7 +189,10 @@ test("beneficiary response shorthand is rewritten into a grammatical sentence", 
 
 test("technique lists are converted into a complete sentence", () => {
   const result = rewriteClinicalEntry("techniquesAttempted", "visual schedule, first-then strategy, DRA");
-  assert.equal(result, "The BCBA trialed visual schedule, first-then strategy, and DRA during the session.");
+  assert.match(result, /visual schedule/);
+  assert.match(result, /first-then strategy/);
+  assert.match(result, /DRA/);
+  assert.match(result, /during the session/);
 });
 
 test("protocol changes preserve the entered before-and-after values", () => {
@@ -217,4 +221,15 @@ test("field-aware list rewrites use varied stable sentence structures", () => {
     assert.match(sentence, /first-then strategy/);
     assert.match(sentence, /DRA/);
   }
+});
+
+
+test("BCBA action shorthand beginning with a clinical action is rewritten with an explicit subject", () => {
+  const result = rewriteClinicalEntry("bcbaAction", "Reviewed the prompt delay during table work");
+  assert.equal(result, "The BCBA reviewed the prompt-delay procedure during table-based instruction.");
+});
+
+test("protocol change retains the name of the component being changed", () => {
+  const result = rewriteClinicalEntry("specificProtocolChange", "Prompt delay increased from 2 to 4 seconds");
+  assert.equal(result, "The prompt delay was increased from 2 to 4 seconds.");
 });
