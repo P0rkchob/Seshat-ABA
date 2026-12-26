@@ -1,7 +1,19 @@
-const REPORTING_VERBS = /\\b(reported|reports|stated|states|shared|shares|indicated|indicates|noted|notes)\\b/i;
+const REPORTING_VERBS = /\b(reported|reports|stated|states|shared|shares|indicated|indicates|noted|notes)\b/i;
 
 function cleanText(value) {
-  return String(value ?? "").replace(/\\s+/g, " ").trim();
+  return String(value ?? "")
+    .replace(/\s+/g, " ")
+    .replace(/\bcan\x27t\b/gi, "cannot")
+    .replace(/\bwon\x27t\b/gi, "will not")
+    .replace(/\bdidn\x27t\b/gi, "did not")
+    .replace(/\bdoesn\x27t\b/gi, "does not")
+    .replace(/\bdon\x27t\b/gi, "do not")
+    .replace(/\bisn\x27t\b/gi, "is not")
+    .replace(/\bwasn\x27t\b/gi, "was not")
+    .replace(/\bweren\x27t\b/gi, "were not")
+    .replace(/\bcouldn\x27t\b/gi, "could not")
+    .replace(/\bwouldn\x27t\b/gi, "would not")
+    .trim();
 }
 
 function capitalize(value) {
@@ -25,10 +37,7 @@ function deduplicate(sentences) {
   });
 }
 
-/**
- * A deterministic, local writing helper. It organizes structured clinician
- * inputs and lightly normalizes phrasing; it does not infer clinical meaning.
- */
+/** Deterministic local helper; it organizes clinician inputs without inferring meaning. */
 export function rewriteClinicalStatus(form = {}) {
   const parts = [];
   const presentation = cleanText(form.clinicalPresentation);
@@ -38,30 +47,15 @@ export function rewriteClinicalStatus(form = {}) {
   const settingEvents = finishSentence(form.relevantSettingEvents);
   const comparison = cleanText(form.changeFromTypical);
 
-  if (presentation) {
-    parts.push(`The beneficiary's overall presentation was described as ${presentation.toLowerCase()}.`);
-  }
-  if (observations) {
-    parts.push(`Direct observations included ${observations.charAt(0).toLowerCase() + observations.slice(1)}`);
-  }
-  if (engagement) {
-    parts.push(`Regarding engagement and response, ${engagement.charAt(0).toLowerCase() + engagement.slice(1)}`);
-  }
+  if (presentation) parts.push(`The beneficiary\x27s overall presentation was described as ${presentation.toLowerCase()}.`);
+  if (observations) parts.push(`Direct observations included: ${observations}`);
+  if (engagement) parts.push(`Engagement and response included: ${engagement}`);
   if (report) {
-    const reportText = REPORTING_VERBS.test(report)
-      ? report
-      : `Caregiver/staff reported that ${report.charAt(0).toLowerCase() + report.slice(1)}`;
+    const reportText = REPORTING_VERBS.test(report) ? report : `Caregiver/staff report: ${report}`;
     parts.push(finishSentence(reportText));
   }
-  if (settingEvents) {
-    const contextText = /\\b(setting event|schedule change|staffing change|routine change|contextual)\\b/i.test(settingEvents)
-      ? settingEvents
-      : `Relevant setting information included ${settingEvents.charAt(0).toLowerCase() + settingEvents.slice(1)}`;
-    parts.push(finishSentence(contextText));
-  }
-  if (comparison) {
-    parts.push(`The selected comparison with the beneficiary's typical presentation was: ${comparison.toLowerCase()}.`);
-  }
+  if (settingEvents) parts.push(finishSentence(`Relevant setting information: ${settingEvents}`));
+  if (comparison) parts.push(`The selected comparison with the beneficiary\x27s typical presentation was "${comparison.toLowerCase()}".`);
 
   return deduplicate(parts).join(" ");
 }
@@ -70,4 +64,4 @@ export const clinicalWritingEngineInfo = {
   mode: "local-rules",
   externalServicesRequired: false,
   description: "Uses structured fields, source labels, sentence normalization, and duplicate removal. It does not use a machine-learning model.",
-};
+}
