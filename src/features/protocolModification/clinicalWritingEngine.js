@@ -259,6 +259,13 @@ function rewriteBeneficiaryResponse(value) {
     const trials = numberText(independentTrials[1] || independentTrials[2]);
     return `The beneficiary received ${count} verbal prompts and completed the final ${trials} trials independently.`;
   }
+  if (independentTrials) {
+    const trials = numberText(independentTrials[1] || independentTrials[2]);
+    return `The beneficiary completed the final ${trials} trials independently.`;
+  }
+  if (promptCount) {
+    return `The beneficiary received ${numberText(promptCount[1])} verbal prompts.`;
+  }
   return "";
 }
 
