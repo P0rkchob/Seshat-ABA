@@ -10,6 +10,17 @@ import Dashboard from "./pages/Dashboard";
 import Documentation from "./pages/Documentation";
 import ProtocolModification from "./features/protocolModification/ProtocolModification";
 
+function NotFound() {
+  return (
+    <main className="route-not-found">
+      <p>SESHAT-ABA</p>
+      <h1>Page not found</h1>
+      <p>The page may have moved, or the address may be incorrect.</p>
+      <a href="/">Return to Home</a>
+    </main>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -24,6 +35,7 @@ function App() {
           path="/documentation/97155"
           element={<DashboardLayout><ProtocolModification /></DashboardLayout>}
         />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
