@@ -322,9 +322,12 @@ const normalizeForTemplate = (value) => removeFinalPunctuation(normalizeGrammar(
 export function buildClinicalSentence(key, value, seed = "") {
   const raw = cleanText(value);
   if (!raw) return "";
+  const rewritten = rewriteClinicalEntry(key, raw, seed);
+  const normalizedRaw = normalizeGrammar(normalizeClinicalAbbreviations(raw));
+  if (rewritten !== normalizedRaw || /[.!?]/.test(raw)) return rewritten;
   const patterns = SENTENCE_PATTERNS[key];
-  if (!patterns) return normalizeGrammar(raw);
-  const prepared = normalizeForTemplate(raw);
+  if (!patterns) return rewritten;
+  const prepared = normalizeForTemplate(rewritten);
   const selection = stableHash(`${seed}|${key}|${raw.toLocaleLowerCase()}`) % patterns.length;
   return patterns[selection](prepared);
 }
