@@ -317,7 +317,7 @@ export function rewriteClinicalEntry(key, value, seed = "") {
   if (fragments.length > 1 && fragments.every((part) => !/[.!?]/.test(part))) {
     let items = fragments.map((part) => removeFinalPunctuation(part));
     if (key === "clinicalRationale") {
-      items = items.map((item) => item.replace(/^(increase|decrease|reduce|improve|maintain|support|promote|address)\\s+/i, (match) => {
+      items = items.map((item) => item.replace(/^(increase|decrease|reduce|improve|maintain|support|promote|address)\s+/i, (match) => {
         const verb = match.trim().toLowerCase();
         const gerunds = { increase: "increasing", decrease: "decreasing", reduce: "reducing", improve: "improving", maintain: "maintaining", support: "supporting", promote: "promoting", address: "addressing" };
         return `${gerunds[verb]} `;
