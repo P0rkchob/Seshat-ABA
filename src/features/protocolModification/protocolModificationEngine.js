@@ -1,3 +1,5 @@
+import { rewriteClinicalStatus } from "./clinicalWritingEngine.js";
+
 export const initialProtocolModificationForm = {
   // Retained for a future optional service-details overlay. These fields are not
   // requested or included in the current 97155 workspace/narrative.
@@ -46,35 +48,7 @@ export function calculateUnits(value) {
 }
 
 export function clinicalStatusNarrative(f) {
-  const parts = [];
-  const presentation = clean(f.clinicalPresentation);
-  const observed = clean(f.observedIndicators);
-  const engagement = clean(f.engagementAndResponse);
-  const report = clean(f.caregiverOrStaffReport);
-  const settingEvents = clean(f.relevantSettingEvents);
-  const change = clean(f.changeFromTypical);
-
-  if (presentation && observed) {
-    parts.push(`During the session, the beneficiary presented as ${presentation.toLowerCase()}, as evidenced by ${observed}.`);
-  } else if (presentation) {
-    parts.push(`The beneficiary's overall presentation was described as ${presentation.toLowerCase()}.`);
-  } else if (observed) {
-    parts.push(`Direct observation included ${sentence(observed)}`);
-  }
-  if (engagement) parts.push(`Regarding participation, ${sentence(engagement)}`);
-  if (report) parts.push(`Caregiver/staff report: ${sentence(report)}`);
-  if (settingEvents) parts.push(`Relevant contextual information included ${sentence(settingEvents)}`);
-  if (change) {
-    const changePhrases = {
-      "No notable change": "No notable change from the beneficiary's typical presentation was reported or observed.",
-      "Improved": "The session information indicated an improvement relative to the beneficiary's typical presentation.",
-      "Increased concerns": "The session information indicated increased concerns relative to the beneficiary's typical presentation.",
-      "Variable": "The beneficiary's presentation varied during the session.",
-      "Unable to determine": "A comparison with the beneficiary's typical presentation could not be determined from the information available.",
-    };
-    parts.push(changePhrases[change] || `Change from typical presentation: ${sentence(change)}`);
-  }
-  return parts.join(" ");
+  return rewriteClinicalStatus(f);
 }
 
 export function validate97155(form) {
