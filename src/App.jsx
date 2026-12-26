@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
+import DashboardLayout from "./layouts/DashboardLayout";
 
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -19,7 +20,10 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/documentation" element={<Documentation />} />
-        <Route path="/documentation/97155" element={<ProtocolModification />} />
+        <Route
+          path="/documentation/97155"
+          element={<DashboardLayout><ProtocolModification /></DashboardLayout>}
+        />
       </Routes>
     </BrowserRouter>
   );
