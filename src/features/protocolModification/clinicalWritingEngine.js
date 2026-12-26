@@ -130,7 +130,9 @@ export function analyzeClinicalLanguage(form = {}) {
   }).filter((item) => item.terms.length);
 
   const sequencePatterns = [/\bbefore\b/i, /\bafter\b/i, /\bwhen\b/i, /\bfollowing\b/i, /\bin response to\b/i, /\bprior to\b/i, /\bimmediately after\b/i];
-  const sequenceMarkers = [...new Set(sequencePatterns.filter((pattern) => pattern.test(combined)).map((pattern) => combined.match(pattern)?.[0].toLowerCase()).filter(Boolean))];\n\n  const reviewPrompts = [];
+  const sequenceMarkers = [...new Set(sequencePatterns.filter((pattern) => pattern.test(combined)).map((pattern) => combined.match(pattern)?.[0].toLowerCase()).filter(Boolean))];
+
+  const reviewPrompts = [];
   if (cleanText(source.clinicalPresentation) && !cleanText(source.observedIndicators)) {
     reviewPrompts.push("Add directly observed examples before using the selected mood in the opening evidence statement.");
   }
