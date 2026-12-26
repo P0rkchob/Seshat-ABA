@@ -5,6 +5,7 @@ import {
   analyzeClinicalLanguage,
   analyzeABARelationships,
   buildClinicalSentence,
+  rewriteClinicalEntry,
   clinicalWritingEngineInfo,
 } from "./clinicalWritingEngine.js";
 
@@ -168,4 +169,35 @@ test("ABA relationship analyzer identifies missing elements and does not invent 
   assert.equal(result.hasAllComponents, false);
   assert.equal(result.linkedSentences.length, 0);
   assert.ok(result.missing.length >= 3);
+});
+
+
+test("BCBA action shorthand is reorganized into complete clinical sentences", () => {
+  const result = rewriteClinicalEntry("bcbaAction", "prompt delay, table work, 2 verbal prompts, independent last 3 trials");
+  assert.equal(
+    result,
+    "The BCBA evaluated the prompt-delay procedure during table-based instruction. The beneficiary received two verbal prompts and completed the final three trials independently."
+  );
+  assert.doesNotMatch(result, /prompt delay, table work, 2 verbal prompts/i);
+});
+
+test("beneficiary response shorthand is rewritten into a grammatical sentence", () => {
+  const result = rewriteClinicalEntry("beneficiaryResponse", "2 verbal prompts, independent last 3 trials");
+  assert.equal(result, "The beneficiary received two verbal prompts and completed the final three trials independently.");
+});
+
+test("technique lists are converted into a complete sentence", () => {
+  const result = rewriteClinicalEntry("techniquesAttempted", "visual schedule, first-then strategy, DRA");
+  assert.equal(result, "The BCBA trialed visual schedule, first-then strategy, and DRA during the session.");
+});
+
+test("protocol changes preserve the entered before-and-after values", () => {
+  const result = rewriteClinicalEntry("specificProtocolChange", "increased from 2 seconds to 4 seconds");
+  assert.equal(result, "The protocol was increased from 2 seconds to 4 seconds.");
+});
+
+test("ambiguous short entries are not expanded with invented clinical details", () => {
+  const result = rewriteClinicalEntry("beneficiaryResponse", "better, good session");
+  assert.equal(result, "Better, good session.");
+  assert.doesNotMatch(result, /independent|mastered|improved behavior/i);
 });
