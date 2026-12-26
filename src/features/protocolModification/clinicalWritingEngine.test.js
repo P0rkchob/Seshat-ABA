@@ -201,3 +201,20 @@ test("ambiguous short entries are not expanded with invented clinical details", 
   assert.equal(result, "Better, good session.");
   assert.doesNotMatch(result, /independent|mastered|improved behavior/i);
 });
+
+
+test("field-aware list rewrites use varied stable sentence structures", () => {
+  const input = "visual schedule, first-then strategy, DRA";
+  const first = rewriteClinicalEntry("techniquesAttempted", input, "same-note");
+  const repeated = rewriteClinicalEntry("techniquesAttempted", input, "same-note");
+  const variations = new Set(Array.from({ length: 10 }, (_, index) =>
+    rewriteClinicalEntry("techniquesAttempted", input, `note-${index}`)
+  ));
+  assert.equal(first, repeated);
+  assert.ok(variations.size >= 3);
+  for (const sentence of variations) {
+    assert.match(sentence, /visual schedule/);
+    assert.match(sentence, /first-then strategy/);
+    assert.match(sentence, /DRA/);
+  }
+});
