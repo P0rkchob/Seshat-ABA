@@ -62,7 +62,7 @@ const presentationOptions = [
   "Variable throughout the session", "Other",
 ];
 
-function ClinicalStatusSection({ form, onChange }) {
+function ClinicalStatusSection({ form, onChange, onRewrite, isRewriting, rewriteError, hasAiRewrite }) {
   return (
     <section className="seshat-97155-card">
       <h2>1. Clinical Status</h2>
@@ -106,6 +106,14 @@ function ClinicalStatusSection({ form, onChange }) {
           </select>
         </label>
       </div>
+      <div className="seshat-97155-ai-actions">
+        <button type="button" className="seshat-97155-button primary" onClick={onRewrite} disabled={isRewriting}>
+          {isRewriting ? "Rewriting..." : hasAiRewrite ? "Rewrite clinical status again" : "Rewrite with AI"}
+        </button>
+        <span className="seshat-97155-hint">Turns short notes into a natural clinical paragraph. Review and edit the result before using it.</span>
+      </div>
+      {rewriteError && <p className="seshat-97155-ai-error" role="alert">{rewriteError}</p>}
+      {hasAiRewrite && <p className="seshat-97155-ai-success">AI rewrite applied to the generated narrative. Any change to the clinical status answers clears this rewrite.</p>}
     </section>
   );
 }
@@ -115,14 +123,52 @@ export default function ProtocolModification() {
   const [form, setForm] = useState(() => ({ ...initialProtocolModificationForm }));
   const [copied, setCopied] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
+  const [aiClinicalStatus, setAiClinicalStatus] = useState("");
+  const [isRewriting, setIsRewriting] = useState(false);
+  const [rewriteError, setRewriteError] = useState("");
   const review = useMemo(() => validate97155(form), [form]);
-  const narrative = useMemo(() => generate97155Narrative(form), [form]);
+  const narrative = useMemo(() => generate97155Narrative(form, { clinicalStatusOverride: aiClinicalStatus }), [form, aiClinicalStatus]);
 
 
   const update = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
     setCopied(false);
+    if (["clinicalPresentation", "observedIndicators", "engagementAndResponse", "caregiverOrStaffReport", "relevantSettingEvents", "changeFromTypical"].includes(key)) {
+      setAiClinicalStatus("");
+      setRewriteError("");
+    }
   };
+
+  async function rewriteClinicalStatus() {
+    setIsRewriting(true);
+    setRewriteError("");
+    try {
+      const response = await fetch("/api/rewrite-clinical-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clinicalPresentation: form.clinicalPresentation,
+          observedIndicators: form.observedIndicators,
+          engagementAndResponse: form.engagementAndResponse,
+          caregiverOrStaffReport: form.caregiverOrStaffReport,
+          relevantSettingEvents: form.relevantSettingEvents,
+          changeFromTypical: form.changeFromTypical,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The rewrite could not be completed.");
+      if (!result.rewrittenText || typeof result.rewrittenText !== "string") {
+        throw new Error("The AI service returned an invalid rewrite.");
+      }
+      setAiClinicalStatus(result.rewrittenText.trim());
+      setCopied(false);
+      setShowPreview(true);
+    } catch (error) {
+      setRewriteError(error.message || "The rewrite could not be completed. Please try again.");
+    } finally {
+      setIsRewriting(false);
+    }
+  }
 
   async function copyNote() {
     if (!narrative) return;
@@ -137,6 +183,8 @@ export default function ProtocolModification() {
   function clearForm() {
     if (window.confirm("Clear all 97155 entries from this workspace? This cannot be undone.")) {
       setForm({ ...initialProtocolModificationForm });
+      setAiClinicalStatus("");
+      setRewriteError("");
       setCopied(false);
     }
   }
@@ -158,7 +206,7 @@ export default function ProtocolModification() {
 
       <div className="seshat-97155-layout">
         <section className="seshat-97155-form">
-          <ClinicalStatusSection form={form} onChange={update} />
+          <ClinicalStatusSection form={form} onChange={update} onRewrite={rewriteClinicalStatus} isRewriting={isRewriting} rewriteError={rewriteError} hasAiRewrite={Boolean(aiClinicalStatus)} />
           {sections.map((section) => (
             <section className="seshat-97155-card" key={section.title}>
               <h2>{section.title}</h2>
@@ -206,7 +254,7 @@ export default function ProtocolModification() {
 
           <section className="seshat-97155-card">
             <div className="seshat-97155-review-heading">
-              <div><h2>Generated narrative</h2><p className="seshat-97155-section-description">Draft refreshes as you enter information.</p></div>
+              <div><h2>Generated narrative</h2><p className="seshat-97155-section-description">Draft refreshes as you enter information; AI rewrite is applied to Clinical Status when requested.</p></div>
               <button type="button" className="seshat-97155-text-button" onClick={() => setShowPreview((value) => !value)}>{showPreview ? "Hide" : "Show"}</button>
             </div>
             {showPreview && (
