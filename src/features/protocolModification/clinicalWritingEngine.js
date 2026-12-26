@@ -85,7 +85,7 @@ function collectFormText(form) {
 
 
 function normalizeGrammar(value) {
-  let text = cleanText(value).replace(/\\s+([,.;!?])/g, "$1").replace(/([,;])(?=[^ \\n])/g, "$1 ");
+  let text = cleanText(value).replace(/\s+([,.;!?])/g, "$1").replace(/([,;])(?=[^ \n])/g, "$1 ");
   if (!text) return "";
   text = text.charAt(0).toLocaleUpperCase() + text.slice(1);
   text = text.replace(/([.!?])([A-Za-z])/g, "$1 $2");
@@ -195,7 +195,7 @@ const SENTENCE_PATTERNS = {
   ],
 };
 
-const normalizeForTemplate = (value) => removeFinalPunctuation(normalizeGrammar(value)).replace(/\\.$/, "");
+const normalizeForTemplate = (value) => removeFinalPunctuation(normalizeGrammar(value)).replace(/\.$/, "");
 
 export function buildClinicalSentence(key, value, seed = "") {
   const raw = cleanText(value);
@@ -218,10 +218,10 @@ export function analyzeABARelationships(form = {}) {
   const behaviorText = [source.problemEvaluated, source.evidenceReviewed, source.baselineOrRecentData, source.bcbaAction, source.techniquesAttempted, source.beneficiaryResponse, source.treatmentOutcome].map(cleanText).join(" ");
   const interventionText = [source.bcbaAction, source.specificProtocolChange, source.implementationOrDemonstration, source.techniquesAttempted].map(cleanText).join(" ");
   const responseText = [source.beneficiaryResponse, source.treatmentOutcome, source.progressTowardGoals].map(cleanText).join(" ");
-  const antecedentPatterns = /\\b(before|after|when|following|prior to|in response to|immediately after|upon|during)\\b/i;
-  const behaviorPatterns = /\\b(behavior|aggression|elopement|self[- ]?injury|mouthing|hitting|kicking|biting|screaming|throwing|grabbing|spitting|crying|vocal stereotypy|property destruction)\\b/i;
-  const interventionPatterns = /\\b(redirection|prompt(?:ed|ing)?|reinforc(?:e|ement|ing)|DRA|DRI|DRO|blocking|planned ignoring|extinction|FCT|functional communication|token economy|visual schedule|choice making|response interruption|model(?:ed|ing)?)\\b/i;
-  const responsePatterns = /\\b(increased|decreased|remained|completed|requested|communicated|transitioned|returned|tolerated|拒|responded|engaged|continued|stopped|initiated|required|independently)\\b/i;
+  const antecedentPatterns = /\b(before|after|when|following|prior to|in response to|immediately after|upon|during)\b/i;
+  const behaviorPatterns = /\b(behavior|aggression|elopement|self[- ]?injury|mouthing|hitting|kicking|biting|screaming|throwing|grabbing|spitting|crying|vocal stereotypy|property destruction)\b/i;
+  const interventionPatterns = /\b(redirection|prompt(?:ed|ing)?|reinforc(?:e|ement|ing)|DRA|DRI|DRO|blocking|planned ignoring|extinction|FCT|functional communication|token economy|visual schedule|choice making|response interruption|model(?:ed|ing)?)\b/i;
+  const responsePatterns = /\b(increased|decreased|remained|completed|requested|communicated|transitioned|returned|tolerated|拒|responded|engaged|continued|stopped|initiated|required|independently)\b/i;
   const components = [
     { id: "antecedent", label: "Antecedent / context", present: Boolean(antecedentText && antecedentPatterns.test(antecedentText)) },
     { id: "behavior", label: "Observable behavior", present: behaviorPatterns.test(behaviorText) },
@@ -233,7 +233,7 @@ export function analyzeABARelationships(form = {}) {
   for (const key of textFields) {
     const text = cleanText(source[key]);
     if (!text) continue;
-    const sentences = text.split(/(?<=[.!?])\\s+/);
+    const sentences = text.split(/(?<=[.!?])\s+/);
     for (const sentence of sentences) {
       const hasBehavior = behaviorPatterns.test(sentence);
       const hasIntervention = interventionPatterns.test(sentence);
