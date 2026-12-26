@@ -75,7 +75,7 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
         <label className="seshat-97155-field">
           <span className="seshat-97155-label">What was the client's observed mood? <span className="seshat-97155-required">*</span></span>
           <select value={form.clinicalPresentation} onChange={(event) => onChange("clinicalPresentation", event.target.value)}>
-            <option value="">Select presentation...</option>
+            <option value="">Select mood...</option>
             {presentationOptions.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
         </label>
