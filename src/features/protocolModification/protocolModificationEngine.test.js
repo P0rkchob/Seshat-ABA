@@ -68,3 +68,17 @@ test("empty form reports no completed checklist items", () => {
   assert.equal(review.completed, 0);
   assert.equal(review.completenessPercent, 0);
 });
+
+test("AI clinical status rewrite can replace only the clinical status paragraph", () => {
+  const note = generate97155Narrative({
+    ...initialProtocolModificationForm,
+    clinicalPresentation: "Happy / positive",
+    observedIndicators: "smiled and waved",
+    protocolReviewed: "Functional communication training",
+  }, {
+    clinicalStatusOverride: "The beneficiary greeted staff with a smile and wave before transitioning to the work area.",
+  });
+  assert.match(note, /^The beneficiary greeted staff with a smile and wave/);
+  assert.match(note, /protocol component evaluated was Functional communication training/);
+  assert.doesNotMatch(note, /presented as happy \/ positive/);
+});
