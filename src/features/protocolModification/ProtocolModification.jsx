@@ -149,19 +149,26 @@ export default function ProtocolModification() {
   const [copied, setCopied] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
   const [rewrittenClinicalStatus, setRewrittenClinicalStatus] = useState("");
+  const [rewrittenNarrative, setRewrittenNarrative] = useState("");
+  const [fullRewriteMessage, setFullRewriteMessage] = useState("");
   const [rewriteMessage, setRewriteMessage] = useState("");
   const review = useMemo(() => validate97155(form), [form]);
   const languageReview = useMemo(() => analyzeClinicalLanguage(form), [form]);
   const relationshipReview = useMemo(() => analyzeABARelationships(form), [form]);
-  const narrative = useMemo(() => generate97155Narrative(form, { clinicalStatusOverride: rewrittenClinicalStatus }), [form, rewrittenClinicalStatus]);
+  const generatedNarrative = useMemo(() => generate97155Narrative(form, { clinicalStatusOverride: rewrittenClinicalStatus }), [form, rewrittenClinicalStatus]);
+  const narrative = rewrittenNarrative || generatedNarrative;
 
 
   const update = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
     setCopied(false);
+    setRewrittenNarrative("");
+    setFullRewriteMessage("");
     if (["clinicalPresentation", "observedIndicators", "engagementAndResponse", "caregiverOrStaffReport", "relevantSettingEvents", "changeFromTypical"].includes(key)) {
       setRewrittenClinicalStatus("");
       setRewriteMessage("");
+      setRewrittenNarrative("");
+      setFullRewriteMessage("");
     }
   };
 
@@ -173,6 +180,18 @@ export default function ProtocolModification() {
     }
     setRewrittenClinicalStatus(result);
     setRewriteMessage("Seshat's local writing engine generated the Clinical Status draft. Review it for accuracy.");
+    setCopied(false);
+    setShowPreview(true);
+  }
+
+  function rewriteAllSections() {
+    const result = generate97155Narrative(form, { clinicalStatusOverride: rewrittenClinicalStatus });
+    if (!result) {
+      setFullRewriteMessage("Enter clinical information before rewriting the note.");
+      return;
+    }
+    setRewrittenNarrative(result);
+    setFullRewriteMessage("Seshat rewrote the entered sections into a structured draft. Review each sentence and verify all clinical details.");
     setCopied(false);
     setShowPreview(true);
   }
@@ -228,6 +247,7 @@ export default function ProtocolModification() {
           ))}
           <div className="seshat-97155-actions">
             <button type="button" className="seshat-97155-button secondary" onClick={clearForm}>Clear entries</button>
+            <button type="button" className="seshat-97155-button primary" onClick={rewriteAllSections}>Rewrite all sections with Seshat</button>
             <button type="button" className="seshat-97155-button primary" onClick={() => setShowPreview(true)}>Show generated note</button>
           </div>
         </section>
@@ -261,9 +281,10 @@ export default function ProtocolModification() {
 
           <section className="seshat-97155-card">
             <div className="seshat-97155-review-heading">
-              <div><h2>Generated narrative</h2><p className="seshat-97155-section-description">Draft refreshes as you enter information; Seshat's local writing rules can refine Clinical Status when requested.</p></div>
+              <div><h2>Generated narrative</h2><p className="seshat-97155-section-description">Seshat organizes the information across sections into a structured clinical narrative. Review the rewritten draft before use.</p></div>
               <button type="button" className="seshat-97155-text-button" onClick={() => setShowPreview((value) => !value)}>{showPreview ? "Hide" : "Show"}</button>
             </div>
+            {fullRewriteMessage && <p className="seshat-97155-writing-status" role="status">{fullRewriteMessage}</p>}
             {showPreview && (
               <>
                 <div className="seshat-97155-output" aria-live="polite">{narrative || "Complete the fields to generate a draft note."}</div>
