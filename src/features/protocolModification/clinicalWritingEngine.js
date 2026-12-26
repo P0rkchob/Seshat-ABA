@@ -204,22 +204,22 @@ const numberText = (value) => {
 
 function splitClinicalFragments(value) {
   return cleanText(value)
-    .split(/[,;\\n]+/)
+    .split(/[,;\n]+/)
     .map((part) => part.trim())
     .filter(Boolean);
 }
 
 function normalizeClinicalAbbreviations(value) {
   return value
-    .replace(/\\bw\\/\\s*\\b/gi, "with ")
-    .replace(/\\bw\\/o\\b/gi, "without")
-    .replace(/\\bapprox\\.?\\b/gi, "approximately")
-    .replace(/\\bmins?\\.?\\b/gi, "minutes")
-    .replace(/\\bsecs?\\.?\\b/gi, "seconds")
-    .replace(/\\bindep(?:endent)?\\.?\\b/gi, "independently")
-    .replace(/\\bverbal prompts?\\b/gi, "verbal prompts")
-    .replace(/\\btable work\\b/gi, "table-based instruction")
-    .replace(/\\bprompt delay\\b/gi, "prompt-delay procedure");
+    .replace(/\bw\/\s*\b/gi, "with ")
+    .replace(/\bw\/o\b/gi, "without")
+    .replace(/\bapprox\.?\b/gi, "approximately")
+    .replace(/\bmins?\.?\b/gi, "minutes")
+    .replace(/\bsecs?\.?\b/gi, "seconds")
+    .replace(/\bindep(?:endent)?\.?\b/gi, "independently")
+    .replace(/\bverbal prompts?\b/gi, "verbal prompts")
+    .replace(/\btable work\b/gi, "table-based instruction")
+    .replace(/\bprompt delay\b/gi, "prompt-delay procedure");
 }
 
 function rewriteBCBAAction(value, seed) {
@@ -227,8 +227,8 @@ function rewriteBCBAAction(value, seed) {
   const joined = fragments.join(" ").toLowerCase();
   const promptDelay = /prompt[- ]delay/.test(joined);
   const tableInstruction = /table work|table-based instruction/.test(joined);
-  const promptCount = joined.match(/(\\d+)\\s+verbal prompts?/i);
-  const independentTrials = joined.match(/(?:independent(?:ly)?\\s+(?:during\\s+)?(?:the\\s+)?(?:last|final)\\s+(\\d+)\\s+trials|(?:last|final)\\s+(\\d+)\\s+trials?\\s+independent(?:ly)?)/i);
+  const promptCount = joined.match(/(\d+)\s+verbal prompts?/i);
+  const independentTrials = joined.match(/(?:independent(?:ly)?\s+(?:during\s+)?(?:the\s+)?(?:last|final)\s+(\d+)\s+trials|(?:last|final)\s+(\d+)\s+trials?\s+independent(?:ly)?)/i);
   if (promptDelay && tableInstruction && promptCount && independentTrials) {
     const count = numberText(promptCount[1]);
     const trials = numberText(independentTrials[1] || independentTrials[2]);
@@ -242,8 +242,8 @@ function rewriteBCBAAction(value, seed) {
 
 function rewriteBeneficiaryResponse(value) {
   const text = normalizeClinicalAbbreviations(cleanText(value));
-  const promptCount = text.match(/(\\d+)\\s+verbal prompts?/i);
-  const independentTrials = text.match(/(?:independent(?:ly)?\\s+(?:during\\s+)?(?:the\\s+)?(?:last|final)\\s+(\\d+)\\s+trials|(?:last|final)\\s+(\\d+)\\s+trials?\\s+independent(?:ly)?)/i);
+  const promptCount = text.match(/(\d+)\s+verbal prompts?/i);
+  const independentTrials = text.match(/(?:independent(?:ly)?\s+(?:during\s+)?(?:the\s+)?(?:last|final)\s+(\d+)\s+trials|(?:last|final)\s+(\d+)\s+trials?\s+independent(?:ly)?)/i);
   if (promptCount && independentTrials) {
     const count = numberText(promptCount[1]);
     const trials = numberText(independentTrials[1] || independentTrials[2]);
@@ -254,7 +254,7 @@ function rewriteBeneficiaryResponse(value) {
 
 function rewriteProtocolChange(value) {
   const text = normalizeClinicalAbbreviations(cleanText(value));
-  const transition = text.match(/(?:changed|increased|decreased|reduced)\\s+from\\s+(.+?)\\s+to\\s+(.+)/i);
+  const transition = text.match(/(?:changed|increased|decreased|reduced)\s+from\s+(.+?)\s+to\s+(.+)/i);
   if (transition) {
     const action = text.match(/^(changed|increased|decreased|reduced)/i)?.[1]?.toLowerCase() || "changed";
     return `The protocol was ${action} from ${removeFinalPunctuation(transition[1])} to ${removeFinalPunctuation(transition[2])}.`;
