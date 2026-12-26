@@ -240,3 +240,10 @@ test("clinical rationale shorthand is converted into grammatical gerund phrasing
   assert.match(result, /increasing independence/);
   assert.match(result, /reducing prompt dependence/);
 });
+
+
+test("partial independent-trial shorthand is rewritten without adding prompt information", () => {
+  const result = rewriteClinicalEntry("beneficiaryResponse", "independent last 3 trials");
+  assert.equal(result, "The beneficiary completed the final three trials independently.");
+  assert.doesNotMatch(result, /prompt/i);
+});
