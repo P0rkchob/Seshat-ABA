@@ -39,13 +39,14 @@ function deduplicate(sentences) {
 
 /** Deterministic local helper; it organizes clinician inputs without inferring meaning. */
 export function rewriteClinicalStatus(form = {}) {
+  const source = form && typeof form === "object" ? form : {};
   const parts = [];
-  const presentation = cleanText(form.clinicalPresentation);
-  const observations = finishSentence(form.observedIndicators);
-  const engagement = finishSentence(form.engagementAndResponse);
-  const report = finishSentence(form.caregiverOrStaffReport);
-  const settingEvents = finishSentence(form.relevantSettingEvents);
-  const comparison = cleanText(form.changeFromTypical);
+  const presentation = cleanText(source.clinicalPresentation);
+  const observations = finishSentence(source.observedIndicators);
+  const engagement = finishSentence(source.engagementAndResponse);
+  const report = finishSentence(source.caregiverOrStaffReport);
+  const settingEvents = finishSentence(source.relevantSettingEvents);
+  const comparison = cleanText(source.changeFromTypical);
 
   if (presentation) parts.push(`The beneficiary\x27s overall presentation was described as ${presentation.toLowerCase()}.`);
   if (observations) parts.push(`Direct observations included: ${observations}`);
