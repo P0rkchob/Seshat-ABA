@@ -108,7 +108,7 @@ function ClinicalStatusSection({ form, onChange, onRewrite, rewriteMessage, hasS
         <button type="button" className="seshat-97155-button primary" onClick={onRewrite}>
           {hasSeshatRewrite ? "Rewrite clinical status again" : "Rewrite with Seshat"}
         </button>
-        <span className="seshat-97155-hint">Turns short notes into a natural clinical paragraph. Review and edit the result before using it.</span>
+        <span className="seshat-97155-hint">Only the opening mood/evidence sentence is structured; all following details use your wording with light cleanup. Review before use.</span>
       </div>
       {rewriteMessage && <p className="seshat-97155-writing-status" role="status">{rewriteMessage}</p>}
       {hasSeshatRewrite && <p className="seshat-97155-hint">Seshat's local writing rules generated this draft. Review every sentence for accuracy before use.</p>}
