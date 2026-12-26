@@ -195,6 +195,128 @@ const SENTENCE_PATTERNS = {
   ],
 };
 
+
+const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+const numberText = (value) => {
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 0 && number <= 20 ? numberWords[number] : String(value);
+};
+
+function splitClinicalFragments(value) {
+  return cleanText(value)
+    .split(/[,;\\n]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function normalizeClinicalAbbreviations(value) {
+  return value
+    .replace(/\\bw\\/\\s*\\b/gi, "with ")
+    .replace(/\\bw\\/o\\b/gi, "without")
+    .replace(/\\bapprox\\.?\\b/gi, "approximately")
+    .replace(/\\bmins?\\.?\\b/gi, "minutes")
+    .replace(/\\bsecs?\\.?\\b/gi, "seconds")
+    .replace(/\\bindep(?:endent)?\\.?\\b/gi, "independently")
+    .replace(/\\bverbal prompts?\\b/gi, "verbal prompts")
+    .replace(/\\btable work\\b/gi, "table-based instruction")
+    .replace(/\\bprompt delay\\b/gi, "prompt-delay procedure");
+}
+
+function rewriteBCBAAction(value, seed) {
+  const fragments = splitClinicalFragments(value);
+  const joined = fragments.join(" ").toLowerCase();
+  const promptDelay = /prompt[- ]delay/.test(joined);
+  const tableInstruction = /table work|table-based instruction/.test(joined);
+  const promptCount = joined.match(/(\\d+)\\s+verbal prompts?/i);
+  const independentTrials = joined.match(/(?:independent(?:ly)?\\s+(?:during\\s+)?(?:the\\s+)?(?:last|final)\\s+(\\d+)\\s+trials|(?:last|final)\\s+(\\d+)\\s+trials?\\s+independent(?:ly)?)/i);
+  if (promptDelay && tableInstruction && promptCount && independentTrials) {
+    const count = numberText(promptCount[1]);
+    const trials = numberText(independentTrials[1] || independentTrials[2]);
+    return [
+      "The BCBA evaluated the prompt-delay procedure during table-based instruction.",
+      `The beneficiary received ${count} verbal prompts and completed the final ${trials} trials independently.`,
+    ].join(" ");
+  }
+  return "";
+}
+
+function rewriteBeneficiaryResponse(value) {
+  const text = normalizeClinicalAbbreviations(cleanText(value));
+  const promptCount = text.match(/(\\d+)\\s+verbal prompts?/i);
+  const independentTrials = text.match(/(?:independent(?:ly)?\\s+(?:during\\s+)?(?:the\\s+)?(?:last|final)\\s+(\\d+)\\s+trials|(?:last|final)\\s+(\\d+)\\s+trials?\\s+independent(?:ly)?)/i);
+  if (promptCount && independentTrials) {
+    const count = numberText(promptCount[1]);
+    const trials = numberText(independentTrials[1] || independentTrials[2]);
+    return `The beneficiary received ${count} verbal prompts and completed the final ${trials} trials independently.`;
+  }
+  return "";
+}
+
+function rewriteProtocolChange(value) {
+  const text = normalizeClinicalAbbreviations(cleanText(value));
+  const transition = text.match(/(?:changed|increased|decreased|reduced)\\s+from\\s+(.+?)\\s+to\\s+(.+)/i);
+  if (transition) {
+    const action = text.match(/^(changed|increased|decreased|reduced)/i)?.[1]?.toLowerCase() || "changed";
+    return `The protocol was ${action} from ${removeFinalPunctuation(transition[1])} to ${removeFinalPunctuation(transition[2])}.`;
+  }
+  return "";
+}
+
+function rewriteTechniqueList(value) {
+  const fragments = splitClinicalFragments(normalizeClinicalAbbreviations(cleanText(value)));
+  if (fragments.length < 2 || fragments.some((part) => /[.!?]/.test(part))) return "";
+  const items = fragments.map((part) => removeFinalPunctuation(part));
+  const list = items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+  return `The BCBA trialed ${list} during the session.`;
+}
+
+/**
+ * Rewrites concise clinician entries into complete sentences using field-aware
+ * rules. It preserves the supplied facts and leaves ambiguous fragments for
+ * clinician review rather than guessing at their meaning.
+ */
+export function rewriteClinicalEntry(key, value, seed = "") {
+  const raw = cleanText(value);
+  if (!raw) return "";
+  if (key === "bcbaAction") {
+    const structured = rewriteBCBAAction(raw, seed);
+    if (structured) return structured;
+  }
+  if (key === "beneficiaryResponse") {
+    const structured = rewriteBeneficiaryResponse(raw);
+    if (structured) return structured;
+  }
+  if (key === "specificProtocolChange") {
+    const structured = rewriteProtocolChange(raw);
+    if (structured) return structured;
+  }
+  if (key === "techniquesAttempted") {
+    const structured = rewriteTechniqueList(raw);
+    if (structured) return structured;
+  }
+  const normalized = normalizeClinicalAbbreviations(raw);
+  const fragments = splitClinicalFragments(normalized);
+  if (fragments.length > 1 && fragments.every((part) => !/[.!?]/.test(part))) {
+    const items = fragments.map((part) => removeFinalPunctuation(part));
+    const list = items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+    const subjects = {
+      protocolReviewed: "The protocol components reviewed included",
+      problemEvaluated: "The clinical questions evaluated included",
+      evidenceReviewed: "The evidence reviewed included",
+      baselineOrRecentData: "The available baseline or recent data included",
+      clinicalRationale: "The documented clinical considerations included",
+      implementationOrDemonstration: "The procedure was demonstrated through",
+      treatmentOutcome: "The observed outcomes included",
+      responseToSignificantOthers: "The beneficiary's interactions with significant others included",
+      progressTowardGoals: "Progress toward treatment goals included",
+      nextSteps: "Planned follow-up activities include",
+      additionalNotes: "Additional session details included",
+    };
+    if (subjects[key]) return `${subjects[key]} ${list}.`;
+  }
+  return normalizeGrammar(normalized);
+}
+
 const normalizeForTemplate = (value) => removeFinalPunctuation(normalizeGrammar(value)).replace(/\.$/, "");
 
 export function buildClinicalSentence(key, value, seed = "") {
