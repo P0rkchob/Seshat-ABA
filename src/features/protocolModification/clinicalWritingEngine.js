@@ -83,6 +83,174 @@ function collectFormText(form) {
   ].filter(([, value]) => cleanText(value));
 }
 
+
+function normalizeGrammar(value) {
+  let text = cleanText(value).replace(/\\s+([,.;!?])/g, "$1").replace(/([,;])(?=[^ \\n])/g, "$1 ");
+  if (!text) return "";
+  text = text.charAt(0).toLocaleUpperCase() + text.slice(1);
+  text = text.replace(/([.!?])([A-Za-z])/g, "$1 $2");
+  return /[.!?]$/.test(text) ? text : text + ".";
+}
+
+function stableHash(value) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+const SENTENCE_PATTERNS = {
+  protocolReviewed: [
+    (v) => `The protocol component reviewed was ${v}.`,
+    (v) => `The BCBA reviewed ${v} as part of the protocol evaluation.`,
+    (v) => `Protocol review focused on ${v}.`,
+    (v) => `During the evaluation, the BCBA examined ${v}.`,
+    (v) => `The session's protocol review addressed ${v}.`,
+  ],
+  problemEvaluated: [
+    (v) => `The clinical question evaluated concerned ${v}.`,
+    (v) => `The BCBA evaluated the following clinical concern: ${v}.`,
+    (v) => `Clinical evaluation focused on ${v}.`,
+    (v) => `The primary barrier or question reviewed was ${v}.`,
+    (v) => `The clinical focus for this review was ${v}.`,
+  ],
+  bcbaAction: [
+    (v) => `The BCBA's clinical activity included ${v}.`,
+    (v) => `During the session, the BCBA ${v}.`,
+    (v) => `The BCBA completed the following protocol-focused activity: ${v}.`,
+    (v) => `Clinical work during the session involved ${v}.`,
+    (v) => `As part of the clinical evaluation, the BCBA ${v}.`,
+  ],
+  specificProtocolChange: [
+    (v) => `The protocol adjustment evaluated or implemented was: ${v}.`,
+    (v) => `The specific protocol addition or change involved ${v}.`,
+    (v) => `The BCBA evaluated the following protocol adjustment: ${v}.`,
+    (v) => `Protocol modification details included ${v}.`,
+    (v) => `The protocol was addressed through the following change: ${v}.`,
+  ],
+  clinicalRationale: [
+    (v) => `The clinical rationale for this action was ${v}.`,
+    (v) => `This clinical decision was supported by the following rationale: ${v}.`,
+    (v) => `The reason for this protocol-focused action was ${v}.`,
+    (v) => `The action was clinically considered in light of ${v}.`,
+    (v) => `Clinical justification documented for this action included ${v}.`,
+  ],
+  implementationOrDemonstration: [
+    (v) => `The BCBA demonstrated or implemented the procedure by ${v}.`,
+    (v) => `Implementation or demonstration during the session consisted of ${v}.`,
+    (v) => `The procedure was demonstrated through ${v}.`,
+    (v) => `The BCBA's demonstration included ${v}.`,
+    (v) => `The protocol was modeled or implemented as follows: ${v}.`,
+  ],
+  techniquesAttempted: [
+    (v) => `Techniques attempted during the session included ${v}.`,
+    (v) => `The BCBA attempted the following techniques: ${v}.`,
+    (v) => `Clinical strategies trialed during the session were ${v}.`,
+    (v) => `The session included attempts to use ${v}.`,
+    (v) => `The techniques evaluated in practice included ${v}.`,
+  ],
+  beneficiaryResponse: [
+    (v) => `The beneficiary responded by ${v}.`,
+    (v) => `The beneficiary's observable response included ${v}.`,
+    (v) => `Following the clinical activity, the beneficiary ${v}.`,
+    (v) => `The response observed from the beneficiary was ${v}.`,
+    (v) => `The beneficiary demonstrated the following response: ${v}.`,
+  ],
+  treatmentOutcome: [
+    (v) => `The observed treatment outcome was ${v}.`,
+    (v) => `Session outcome information indicated ${v}.`,
+    (v) => `The outcome documented for this session was ${v}.`,
+    (v) => `The clinical outcome observed was ${v}.`,
+    (v) => `The session-level outcome included ${v}.`,
+  ],
+  responseToSignificantOthers: [
+    (v) => `The beneficiary's response to significant others included ${v}.`,
+    (v) => `Interactions with significant others were characterized by ${v}.`,
+    (v) => `The response observed during interactions with significant others was ${v}.`,
+    (v) => `The beneficiary interacted with significant others by ${v}.`,
+    (v) => `Responses to significant others included ${v}.`,
+  ],
+  progressTowardGoals: [
+    (v) => `Progress toward treatment goals was reflected in ${v}.`,
+    (v) => `Goal-related progress documented during the session included ${v}.`,
+    (v) => `The session provided the following information about goal progress: ${v}.`,
+    (v) => `Progress information for current treatment goals included ${v}.`,
+    (v) => `Treatment-goal progress was described as ${v}.`,
+  ],
+  nextSteps: [
+    (v) => `The next steps are to ${v}.`,
+    (v) => `Follow-up will include ${v}.`,
+    (v) => `The ongoing plan is to ${v}.`,
+    (v) => `The BCBA plans to ${v}.`,
+    (v) => `Future monitoring or follow-up will address ${v}.`,
+  ],
+  additionalNotes: [
+    (v) => `Additional clinical information: ${v}.`,
+    (v) => `Other session-specific details included ${v}.`,
+    (v) => `The following additional information was documented: ${v}.`,
+    (v) => `Additional details relevant to the session were ${v}.`,
+    (v) => `The note also includes ${v}.`,
+  ],
+};
+
+const normalizeForTemplate = (value) => removeFinalPunctuation(normalizeGrammar(value)).replace(/\\.$/, "");
+
+export function buildClinicalSentence(key, value, seed = "") {
+  const raw = cleanText(value);
+  if (!raw) return "";
+  const patterns = SENTENCE_PATTERNS[key];
+  if (!patterns) return normalizeGrammar(raw);
+  const prepared = normalizeForTemplate(raw);
+  const selection = stableHash(`${seed}|${key}|${raw.toLocaleLowerCase()}`) % patterns.length;
+  return patterns[selection](prepared);
+}
+
+/**
+ * Checks whether note fields contain the core elements of a behavioral sequence.
+ * It reports presence and explicit sequence wording only; it does not infer
+ * that one event caused another or assign behavioral function.
+ */
+export function analyzeABARelationships(form = {}) {
+  const source = form && typeof form === "object" ? form : {};
+  const antecedentText = [source.problemEvaluated, source.evidenceReviewed, source.baselineOrRecentData, source.relevantSettingEvents].map(cleanText).join(" ");
+  const behaviorText = [source.problemEvaluated, source.evidenceReviewed, source.baselineOrRecentData, source.bcbaAction, source.techniquesAttempted, source.beneficiaryResponse, source.treatmentOutcome].map(cleanText).join(" ");
+  const interventionText = [source.bcbaAction, source.specificProtocolChange, source.implementationOrDemonstration, source.techniquesAttempted].map(cleanText).join(" ");
+  const responseText = [source.beneficiaryResponse, source.treatmentOutcome, source.progressTowardGoals].map(cleanText).join(" ");
+  const antecedentPatterns = /\\b(before|after|when|following|prior to|in response to|immediately after|upon|during)\\b/i;
+  const behaviorPatterns = /\\b(behavior|aggression|elopement|self[- ]?injury|mouthing|hitting|kicking|biting|screaming|throwing|grabbing|spitting|crying|vocal stereotypy|property destruction)\\b/i;
+  const interventionPatterns = /\\b(redirection|prompt(?:ed|ing)?|reinforc(?:e|ement|ing)|DRA|DRI|DRO|blocking|planned ignoring|extinction|FCT|functional communication|token economy|visual schedule|choice making|response interruption|model(?:ed|ing)?)\\b/i;
+  const responsePatterns = /\\b(increased|decreased|remained|completed|requested|communicated|transitioned|returned|tolerated|拒|responded|engaged|continued|stopped|initiated|required|independently)\\b/i;
+  const components = [
+    { id: "antecedent", label: "Antecedent / context", present: Boolean(antecedentText && antecedentPatterns.test(antecedentText)) },
+    { id: "behavior", label: "Observable behavior", present: behaviorPatterns.test(behaviorText) },
+    { id: "intervention", label: "Intervention / staff response", present: interventionPatterns.test(interventionText) },
+    { id: "response", label: "Beneficiary response / outcome", present: responsePatterns.test(responseText) },
+  ];
+  const linkedSentences = [];
+  const textFields = ["problemEvaluated", "evidenceReviewed", "baselineOrRecentData", "bcbaAction", "specificProtocolChange", "implementationOrDemonstration", "techniquesAttempted", "beneficiaryResponse", "treatmentOutcome"];
+  for (const key of textFields) {
+    const text = cleanText(source[key]);
+    if (!text) continue;
+    const sentences = text.split(/(?<=[.!?])\\s+/);
+    for (const sentence of sentences) {
+      const hasBehavior = behaviorPatterns.test(sentence);
+      const hasIntervention = interventionPatterns.test(sentence);
+      const hasSequence = antecedentPatterns.test(sentence);
+      if ((hasBehavior && hasIntervention) || (hasBehavior && hasSequence)) {
+        linkedSentences.push({ field: key, text: sentence, type: hasBehavior && hasIntervention ? "behavior-and-intervention-in-same-sentence" : "behavior-with-sequence-wording" });
+      }
+    }
+  }
+  const missing = components.filter((item) => !item.present).map((item) => item.label);
+  const reviewPrompts = [];
+  if (missing.length) reviewPrompts.push(`Consider whether the note needs more session-specific detail about: ${missing.join(", ")}. Leave any element out if it was not observed, evaluated, or relevant.`);
+  if (linkedSentences.length) reviewPrompts.push("Sequence or co-occurrence wording was found. Verify that the described relationship is accurate; wording alone does not establish behavioral function or causation.");
+  else reviewPrompts.push("No clear within-sentence link among behavior, sequence, and intervention wording was detected. If clinically relevant, document what occurred before the behavior, the observable behavior, the response/intervention, and what the beneficiary did afterward.");
+  return { components, missing, linkedSentences, reviewPrompts, hasAllComponents: components.every((item) => item.present) };
+}
+
 /**
  * Builds the Clinical Status paragraph from clinician-entered facts.
  * Only the opening mood/evidence sentence is templated; remaining text is
@@ -105,7 +273,7 @@ export function rewriteClinicalStatus(form = {}) {
     source.caregiverOrStaffReport,
     source.relevantSettingEvents,
     source.changeFromTypical,
-  ].map(normalizeFragment).filter((fragment) => {
+  ].map((value) => normalizeGrammar(value)).filter((fragment) => {
     const fragmentText = removeFinalPunctuation(fragment).toLowerCase();
     return !(presentation && observations && fragmentText === observations.toLowerCase());
   });
@@ -160,5 +328,5 @@ export function analyzeClinicalLanguage(form = {}) {
 export const clinicalWritingEngineInfo = {
   mode: "local-rules-and-lexical-analysis",
   externalServicesRequired: false,
-  description: "Uses structured inputs, minimal text normalization, ABA term recognition, and documentation review prompts. It does not use a machine-learning model or infer clinical relationships.",
+  description: "Uses structured inputs, local grammar cleanup, varied sentence templates, ABA term recognition, and relationship checks. It does not use a machine-learning model or infer clinical function or causation.",
 };
