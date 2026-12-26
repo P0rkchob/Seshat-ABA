@@ -69,7 +69,7 @@ test("empty form reports no completed checklist items", () => {
   assert.ok(review.completenessPercent > 0);
 });
 
-test("AI clinical status rewrite can replace only the clinical status paragraph", () => {
+test("local clinical status rewrite can replace only the clinical status paragraph", () => {
   const note = generate97155Narrative({
     ...initialProtocolModificationForm,
     clinicalPresentation: "Happy / positive",
