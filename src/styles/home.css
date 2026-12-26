@@ -56,7 +56,9 @@ padding:120px 80px 80px;
 
 
 .hero-buttons button,
-.cta button {
+.cta button,
+.hero-buttons .home-action,
+.cta .home-action {
 
   background:var(--gold);
   border:none;
@@ -272,3 +274,5 @@ letter-spacing:3px;
 text-transform:uppercase;
 
 }
+.home-action{display:inline-block;text-decoration:none;font-weight:700;color:#111827;margin:8px 10px 8px 0}
+.home-action.secondary{color:#fff}
