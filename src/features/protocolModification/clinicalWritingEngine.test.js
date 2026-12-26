@@ -13,7 +13,7 @@ test("opening sentence uses the selected mood and direct observation examples", 
   });
   assert.equal(
     result,
-    "The client's mood was happy / positive as evidenced by smiling when greeted, laughing during play, and waving to staff."
+    "The client's mood was happy / positive as evidenced by the following direct observations: smiling when greeted, laughing during play, and waving to staff."
   );
 });
 
@@ -25,7 +25,7 @@ test("no canned lead-in sentences are added to the remaining clinical status det
     caregiverOrStaffReport: "Mother reported increased difficulty with transitions at home.",
     relevantSettingEvents: "The usual therapist was absent.",
   });
-  assert.match(result, /^The client's mood was calm \/ regulated as evidenced by sitting at the table/);
+  assert.match(result, /^The client's mood was calm \/ regulated as evidenced by the following direct observations: sitting at the table/);
   assert.match(result, /Client independently requested a break/);
   assert.match(result, /Mother reported increased difficulty with transitions at home/);
   assert.match(result, /The usual therapist was absent/);
@@ -52,7 +52,7 @@ test("the engine preserves clinician wording while normalizing whitespace and co
     observedIndicators: "looking toward the instructor",
     engagementAndResponse: "Client didn't leave the activity area.",
   });
-  assert.match(result, /The client's mood was neutral \/ typical as evidenced by looking toward the instructor\./);
+  assert.match(result, /The client's mood was neutral \/ typical as evidenced by the following direct observations: looking toward the instructor\./);
   assert.match(result, /Client did not leave the activity area\./);
 });
 
@@ -64,7 +64,7 @@ test("duplicate fragments are removed without adding clinical details", () => {
   });
   assert.equal(
     result,
-    "The client's mood was frustrated as evidenced by crying and pushing materials away."
+    "The client's mood was frustrated as evidenced by the following direct observations: crying and pushing materials away."
   );
   assert.doesNotMatch(result, /aggression|noncompliance|improved|function/i);
 });
