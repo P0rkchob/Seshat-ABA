@@ -240,6 +240,13 @@ function rewriteBCBAAction(value, seed) {
       `The beneficiary received ${count} verbal prompts and completed the final ${trials} trials independently.`,
     ].join(" ");
   }
+  const normalized = normalizeClinicalAbbreviations(cleanText(value));
+  const action = normalized.match(/^(reviewed|evaluated|observed|compared|probed|modeled|demonstrated|adjusted|revised|tested|assessed|monitored|analyzed|modified)\\b/i);
+  if (action) {
+    const verb = action[1].toLowerCase();
+    const rest = normalized.slice(action[0].length).trim();
+    return normalizeGrammar(`The BCBA ${verb} ${rest}`);
+  }
   return "";
 }
 
@@ -257,10 +264,11 @@ function rewriteBeneficiaryResponse(value) {
 
 function rewriteProtocolChange(value) {
   const text = normalizeClinicalAbbreviations(cleanText(value));
-  const transition = text.match(/(?:changed|increased|decreased|reduced)\s+from\s+(.+?)\s+to\s+(.+)/i);
+  const transition = text.match(/^(?:(.+?)\\s+)?(changed|increased|decreased|reduced)\\s+from\\s+(.+?)\\s+to\\s+(.+)/i);
   if (transition) {
-    const action = text.match(/^(changed|increased|decreased|reduced)/i)?.[1]?.toLowerCase() || "changed";
-    return `The protocol was ${action} from ${removeFinalPunctuation(transition[1])} to ${removeFinalPunctuation(transition[2])}.`;
+    const subject = removeFinalPunctuation(transition[1] || "protocol");
+    const action = transition[2].toLowerCase();
+    return `The ${subject} was ${action} from ${removeFinalPunctuation(transition[3])} to ${removeFinalPunctuation(transition[4])}.`;
   }
   return "";
 }
