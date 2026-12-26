@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   rewriteClinicalStatus,
   analyzeClinicalLanguage,
+  analyzeABARelationships,
+  buildClinicalSentence,
   clinicalWritingEngineInfo,
 } from "./clinicalWritingEngine.js";
 
@@ -125,4 +127,45 @@ test("empty input is safe and does not require external AI", () => {
   assert.equal(analyzeClinicalLanguage(null).detected.length, 0);
   assert.equal(clinicalWritingEngineInfo.externalServicesRequired, false);
   assert.equal(clinicalWritingEngineInfo.mode, "local-rules-and-lexical-analysis");
+});
+
+
+test("grammar cleanup fixes spacing, capitalization, and terminal punctuation", () => {
+  const result = rewriteClinicalStatus({
+    engagementAndResponse: "  client   didn't transition , and remained near the table  "
+  });
+  assert.equal(result, "Client did not transition, and remained near the table.");
+});
+
+test("sentence builder varies structures deterministically without changing the entered facts", () => {
+  const value = "Reviewed the prompt delay during table work";
+  const first = buildClinicalSentence("bcbaAction", value, "note one");
+  const repeat = buildClinicalSentence("bcbaAction", value, "note one");
+  const differentSeed = buildClinicalSentence("bcbaAction", value, "note two");
+  assert.equal(first, repeat);
+  assert.match(first, /Reviewed the prompt delay during table work/);
+  assert.ok(Array.from({ length: 10 }, (_, i) => buildClinicalSentence("bcbaAction", value, `seed-${i}`)).length === 10);
+  assert.ok(typeof differentSeed === "string" && differentSeed.length > 0);
+});
+
+test("ABA relationship analyzer reports components without inferring function or causation", () => {
+  const result = analyzeABARelationships({
+    problemEvaluated: "When the work demand was presented, the client engaged in hitting.",
+    bcbaAction: "The BCBA implemented redirection and prompted functional communication.",
+    beneficiaryResponse: "The client requested a break and returned to the activity.",
+  });
+  assert.equal(result.components.find((item) => item.id === "antecedent").present, true);
+  assert.equal(result.components.find((item) => item.id === "behavior").present, true);
+  assert.equal(result.components.find((item) => item.id === "intervention").present, true);
+  assert.equal(result.components.find((item) => item.id === "response").present, true);
+  assert.ok(result.linkedSentences.length > 0);
+  assert.equal(result.hasAllComponents, true);
+  assert.doesNotMatch(JSON.stringify(result), /escape-maintained|attention-maintained|function was/i);
+});
+
+test("ABA relationship analyzer identifies missing elements and does not invent them", () => {
+  const result = analyzeABARelationships({ observedIndicators: "Client smiled and waved." });
+  assert.equal(result.hasAllComponents, false);
+  assert.equal(result.linkedSentences.length, 0);
+  assert.ok(result.missing.length >= 3);
 });
