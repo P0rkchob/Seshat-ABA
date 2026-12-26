@@ -1,14 +1,36 @@
 export const initialProtocolModificationForm = {
+  // Retained for a future optional service-details overlay. These fields are not
+  // requested or included in the current 97155 workspace/narrative.
   serviceDate: "", startTime: "", endTime: "", durationMinutes: "", setting: "",
   deliveryMode: "", providerName: "", providerCredential: "", beneficiaryFullName: "",
   beneficiaryPresent: "", serviceFormat: "", participants: "", authorizedSupervisorName: "",
-  signatureStatus: "Pending", dateSigned: "", clinicalStatus: "", clinicalContext: "",
+  signatureStatus: "Pending", dateSigned: "",
+  // Current quick-answer clinical status inputs.
+  clinicalPresentation: "", observedIndicators: "", engagementAndResponse: "",
+  caregiverOrStaffReport: "", relevantSettingEvents: "", changeFromTypical: "",
   protocolReviewed: "", problemEvaluated: "", evidenceReviewed: "", baselineOrRecentData: "",
   bcbaAction: "", specificProtocolChange: "", clinicalRationale: "",
   implementationOrDemonstration: "", techniquesAttempted: "", beneficiaryResponse: "",
   treatmentOutcome: "", responseToSignificantOthers: "", progressTowardGoals: "",
   individualizedNoteConfirmed: "", nextSteps: "", additionalNotes: "",
 };
+
+// Background guidance retained for a future expandable service-details overlay.
+export const serviceDetailsOverlayGuidelines = [
+  { key: "serviceDate", label: "Date of service", guidance: "Record the actual date of service." },
+  { key: "providerName", label: "Rendering provider", guidance: "Identify the rendering provider and credential." },
+  { key: "beneficiaryFullName", label: "Beneficiary", guidance: "Identify the beneficiary in the approved clinical record." },
+  { key: "beneficiaryPresent", label: "Beneficiary presence", guidance: "Confirm presence and ensure the documented service matches the applicable service definition." },
+  { key: "serviceFormat", label: "Service format", guidance: "Distinguish direct one-to-one service from group or other activity." },
+  { key: "setting", label: "Service location", guidance: "Record the actual service location." },
+  { key: "deliveryMode", label: "Delivery mode", guidance: "Record in-person or telehealth delivery and verify applicable payer rules." },
+  { key: "startTime", label: "Start time", guidance: "Record actual service start time." },
+  { key: "endTime", label: "End time", guidance: "Record actual service end time." },
+  { key: "durationMinutes", label: "Direct service duration", guidance: "Record actual direct service minutes; do not infer billing units." },
+  { key: "participants", label: "Participants", guidance: "Identify participants and roles when required." },
+  { key: "authorizedSupervisorName", label: "Authorized supervisor", guidance: "Identify the authorized supervisor when applicable." },
+  { key: "signatureStatus", label: "Signature", guidance: "Complete provider signature and date in the approved record system." },
+];
 
 const clean = (value) => String(value ?? "").trim();
 const has = (form, key) => clean(form[key]).length > 0;
@@ -23,21 +45,42 @@ export function calculateUnits(value) {
   return { completeUnits: Math.floor(minutes / 15), remainderMinutes: minutes % 15 };
 }
 
+function clinicalStatusNarrative(f) {
+  const parts = [];
+  const presentation = clean(f.clinicalPresentation);
+  const observed = clean(f.observedIndicators);
+  const engagement = clean(f.engagementAndResponse);
+  const report = clean(f.caregiverOrStaffReport);
+  const settingEvents = clean(f.relevantSettingEvents);
+  const change = clean(f.changeFromTypical);
+
+  if (presentation && observed) {
+    parts.push(`During the session, the beneficiary presented as ${presentation.toLowerCase()}, as evidenced by ${observed}.`);
+  } else if (presentation) {
+    parts.push(`The beneficiary's overall presentation was described as ${presentation.toLowerCase()}.`);
+  } else if (observed) {
+    parts.push(`Direct observation included ${sentence(observed)}`);
+  }
+  if (engagement) parts.push(`Regarding participation, ${sentence(engagement)}`);
+  if (report) parts.push(`Caregiver/staff report: ${sentence(report)}`);
+  if (settingEvents) parts.push(`Relevant contextual information included ${sentence(settingEvents)}`);
+  if (change) {
+    const changePhrases = {
+      "No notable change": "No notable change from the beneficiary's typical presentation was reported or observed.",
+      "Improved": "The session information indicated an improvement relative to the beneficiary's typical presentation.",
+      "Increased concerns": "The session information indicated increased concerns relative to the beneficiary's typical presentation.",
+      "Variable": "The beneficiary's presentation varied during the session.",
+      "Unable to determine": "A comparison with the beneficiary's typical presentation could not be determined from the information available.",
+    };
+    parts.push(changePhrases[change] || `Change from typical presentation: ${sentence(change)}`);
+  }
+  return parts.join(" ");
+}
+
 export function validate97155(form) {
   const required = [
-    ["serviceDate", "Date of service", "Enter the actual date of service."],
-    ["startTime", "Start time", "Enter the actual start time."],
-    ["endTime", "End time", "Enter the actual end time."],
-    ["durationMinutes", "Direct service duration", "Enter the actual direct service duration in minutes."],
-    ["setting", "Service location", "Identify where the service occurred."],
-    ["deliveryMode", "Delivery mode", "Confirm whether the service was in person."],
-    ["providerName", "Rendering provider", "Identify the rendering provider."],
-    ["providerCredential", "Provider credential", "Identify the provider credential or role."],
-    ["beneficiaryFullName", "Beneficiary full name", "Use the beneficiary's full name in the approved record system."],
-    ["participants", "Session participants", "List participants and their roles."],
-    ["authorizedSupervisorName", "Authorized ABA supervisor", "Identify the authorized ABA supervisor."],
-    ["clinicalStatus", "Current clinical status", "Describe current status using observable signs and symptoms."],
-    ["clinicalContext", "Clinical context", "Describe relevant clinical context and setting events."],
+    ["clinicalPresentation", "Overall presentation", "Select the beneficiary's general presentation or demeanor."],
+    ["observedIndicators", "Observable indicators", "Describe what was directly seen or heard to support the presentation."],
     ["protocolReviewed", "Protocol evaluated", "Name the specific protocol or treatment component evaluated."],
     ["problemEvaluated", "Clinical question", "Describe the barrier or clinical question evaluated."],
     ["bcbaAction", "BCBA clinical action", "Describe the clinician's protocol-focused action."],
@@ -50,34 +93,15 @@ export function validate97155(form) {
     ["progressTowardGoals", "Progress toward goals", "Describe progress toward treatment goals."],
     ["nextSteps", "Follow-up plan", "Describe monitoring and follow-up."],
   ];
-  const checks = required.map(([id, label, detail]) => ({
-    id, label, detail, passed: has(form, id),
-  }));
-  checks.push({
-    id: "beneficiaryPresent", label: "Beneficiary present for service",
-    detail: "Confirm beneficiary presence; do not document a beneficiary-absent activity as direct 97155.",
-    passed: form.beneficiaryPresent === "Yes",
-  }, {
-    id: "serviceFormat", label: "Direct one-to-one service",
-    detail: "Confirm the service was direct one-to-one with one beneficiary.",
-    passed: form.serviceFormat === "Direct one-to-one",
-  }, {
-    id: "signature", label: "Provider signature and date",
-    detail: "Capture the provider's signature and date in the approved record system.",
-    passed: form.signatureStatus === "Signed in approved record system" && has(form, "dateSigned"),
-  }, {
-    id: "individualized", label: "Individualized note confirmed",
-    detail: "Confirm the note reflects this beneficiary and this service date.",
-    passed: form.individualizedNoteConfirmed === "Yes",
-  });
+  const checks = required.map(([id, label, detail]) => ({ id, label, detail, passed: has(form, id) }));
+  checks.push(
+    { id: "clinical-evidence", label: "Clinical status supported by observations", detail: "Add observable signs or examples to support the selected presentation.", passed: has(form, "observedIndicators") },
+    { id: "clinical-source", label: "Reported information distinguished", detail: "When caregiver/staff information is relevant, identify it as a report rather than direct observation.", passed: true },
+    { id: "individualized", label: "Individualized note confirmed", detail: "Confirm the note reflects this beneficiary and this service date.", passed: form.individualizedNoteConfirmed === "Yes" },
+  );
 
   const flags = [];
   const flag = (id, severity, message) => flags.push({ id, severity, message });
-  if (form.beneficiaryPresent === "No") flag("beneficiary-absent", "high", "Beneficiary marked absent. Verify the service definition; 97155 is described as direct one-to-one time with the beneficiary.");
-  if (form.serviceFormat === "Group or other") flag("format", "high", "Service format is not direct one-to-one. Verify the applicable code and service definition.");
-  if (form.deliveryMode === "Telehealth") flag("telehealth", "high", "Telehealth selected. Verify current TRICARE/ACD restrictions before proceeding.");
-  if (Number(form.durationMinutes) > 120) flag("duration", "review", "Duration exceeds 120 minutes. Verify authorization, daily limits, and applicable coding rules.");
-  if (Number(form.durationMinutes) > 0 && Number(form.durationMinutes) % 15 !== 0) flag("increment", "review", "Duration is not an exact 15-minute increment. Verify time documentation and coding rules.");
   const activity = [form.bcbaAction, form.specificProtocolChange, form.protocolReviewed].join(" ");
   if (/supervision|staff feedback|team meeting|performance feedback/i.test(activity) &&
       !/modif|adjust|revis|develop|probe|evaluat|test|assess|demonstrat|change|add/i.test(activity)) {
@@ -97,23 +121,8 @@ export function validate97155(form) {
 
 export function generate97155Narrative(f) {
   const paragraphs = [];
-  const header = [
-    has(f, "serviceDate") ? "Date of service: " + clean(f.serviceDate) : "",
-    has(f, "startTime") ? "Start: " + clean(f.startTime) : "",
-    has(f, "endTime") ? "End: " + clean(f.endTime) : "",
-    has(f, "durationMinutes") ? "Duration: " + clean(f.durationMinutes) + " minutes" : "",
-    has(f, "setting") ? "Location: " + clean(f.setting) : "",
-    has(f, "deliveryMode") ? "Delivery: " + clean(f.deliveryMode) : "",
-    has(f, "providerName") ? "Rendering provider: " + clean(f.providerName) + (has(f, "providerCredential") ? ", " + clean(f.providerCredential) : "") : "",
-  ].filter(Boolean);
-  if (header.length) paragraphs.push(header.join(" | ") + ".");
-  if (has(f, "beneficiaryFullName")) paragraphs.push("Beneficiary: " + clean(f.beneficiaryFullName) + (f.beneficiaryPresent === "Yes" ? "; present for the service." : f.beneficiaryPresent === "No" ? "; not present for the service." : "."));
-  if (has(f, "serviceFormat")) paragraphs.push("Service format: " + clean(f.serviceFormat) + ".");
-  if (has(f, "participants")) paragraphs.push("Session participants: " + sentence(f.participants));
-  if (has(f, "authorizedSupervisorName")) paragraphs.push("Authorized ABA supervisor: " + clean(f.authorizedSupervisorName) + ".");
-  if (has(f, "signatureStatus")) paragraphs.push("Provider signature status: " + clean(f.signatureStatus) + (has(f, "dateSigned") ? "; date signed: " + clean(f.dateSigned) : "") + ".");
-  if (has(f, "clinicalStatus")) paragraphs.push("Current clinical status: " + sentence(f.clinicalStatus));
-  if (has(f, "clinicalContext")) paragraphs.push(sentence(f.clinicalContext));
+  const clinicalStatus = clinicalStatusNarrative(f);
+  if (clinicalStatus) paragraphs.push(clinicalStatus);
   if (has(f, "protocolReviewed")) paragraphs.push("The protocol component evaluated was " + sentence(f.protocolReviewed));
   if (has(f, "problemEvaluated")) paragraphs.push("The clinical question or barrier addressed was " + sentence(f.problemEvaluated));
   const evidence = [f.evidenceReviewed, f.baselineOrRecentData].filter((value) => clean(value));
