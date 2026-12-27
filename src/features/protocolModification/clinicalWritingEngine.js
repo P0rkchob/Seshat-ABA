@@ -299,6 +299,7 @@ function formalizePersonReferences(value) {
   text = text.replace(/\bthe client\b/gi, "the beneficiary");
   text = text.replace(/\bthe child\b/gi, "the beneficiary");
   text = text.replace(/\bthe patient\b/gi, "the beneficiary");
+  text = text.replace(/\bthat\s+(?:he|she|they)\b/gi, "that the beneficiary");
   return text;
 }
 
