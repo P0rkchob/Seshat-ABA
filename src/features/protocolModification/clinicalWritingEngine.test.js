@@ -43,6 +43,50 @@ test("setting-event wording is rewritten into objective clinical language withou
   assert.doesNotMatch(result, /caregiver reported|mother reported|father reported/i);
 });
 
+test("field-aware rewriting formalizes complete sentences across clinical status fields", () => {
+  assert.equal(
+    rewriteClinicalEntry("engagementAndResponse", "He independently requested a break and returned to the table."),
+    "The beneficiary independently requested a break and returned to the table."
+  );
+  assert.equal(
+    rewriteClinicalEntry("changeFromTypical", "He needed fewer verbal prompts than usual."),
+    "The beneficiary needed fewer verbal prompts than usual."
+  );
+  assert.equal(
+    rewriteClinicalEntry("observedIndicators", "smiling and waving to staff"),
+    "The beneficiary was observed smiling and waving to staff."
+  );
+});
+
+test("caregiver report wording preserves and clarifies an explicitly named source", () => {
+  assert.equal(
+    rewriteClinicalEntry("caregiverOrStaffReport", "Mom said he had difficulty transitioning at home."),
+    "The mother reported that the beneficiary had difficulty transitioning at home."
+  );
+});
+
+test("setting-event illness wording is converted to a concise clinical sentence", () => {
+  assert.equal(
+    rewriteClinicalEntry("relevantSettingEvents", "He was sick the past 2 days"),
+    "The beneficiary was ill for the two days preceding the session."
+  );
+  assert.equal(
+    rewriteClinicalEntry("relevantSettingEvents", "The client was ill for the past 1 day."),
+    "The beneficiary was ill for the one day preceding the session."
+  );
+});
+
+test("field-aware rewriting creates complete sentences from supported fragments", () => {
+  assert.equal(
+    rewriteClinicalEntry("protocolReviewed", "WH questions, personal identification questions"),
+    "The protocol components reviewed included WH questions and personal identification questions."
+  );
+  assert.equal(
+    rewriteClinicalEntry("nextSteps", "continue monitoring prompt levels, review data next session"),
+    "Planned follow-up activities include continue monitoring prompt levels and review data next session."
+  );
+});
+
 test("the mood statement is not generated without direct evidence", () => {
   const result = rewriteClinicalStatus({
     clinicalPresentation: "Happy / positive",
