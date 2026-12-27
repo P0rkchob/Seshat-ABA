@@ -371,7 +371,7 @@ function rewriteSentenceForField(key, value) {
       /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\b/i.test(lower)) {
     return normalizeGrammar("The beneficiary was observed " + lower);
   }
-  if (key === "beneficiaryResponse" &&
+  if (["beneficiaryResponse", "engagementAndResponse"].includes(key) &&
       /^(independently|appropriately|successfully|without prompting|with prompting|requested|completed|transitioned|returned|tolerated|communicated|initiated|engaged)\b/i.test(lower)) {
     return normalizeGrammar("The beneficiary " + lower);
   }
