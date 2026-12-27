@@ -171,3 +171,5 @@ color:var(--nile-blue);
 color:#111827;
 
 }
+.dashboard-create-link{display:inline-block;background:#C9A227;border:none;padding:12px 25px;border-radius:8px;cursor:pointer;color:#111827;text-decoration:none;font-weight:700}
+.sidebar-links a.active{color:#C9A227;font-weight:700}

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import DashboardLayout from "../layouts/DashboardLayout";
 
 
@@ -102,9 +103,7 @@ No sessions created yet.
 </p>
 
 
-<button>
-Create Documentation
-</button>
+<Link className="dashboard-create-link" to="/documentation">Create Documentation</Link>
 
 
 </div>
