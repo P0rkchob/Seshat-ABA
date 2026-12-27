@@ -70,3 +70,16 @@ Examples of supported transformations include:
 - `increased from 2 seconds to 4 seconds` → a complete sentence that preserves the entered before/after values.
 
 This is a field-aware, deterministic rules engine, not an AI language model. It only restructures shorthand when a supported pattern is recognized. Ambiguous entries are not assigned an invented subject, function, reason, or outcome; they may remain close to the original wording and require clinician editing. The rewrite action is a draft-generation step, not an automatic clinical review or approval. The clinician must review every sentence and correct any interpretation that does not match the session.
+
+### Expanded field-aware rewriting (current version)
+
+The current version expands deterministic rewriting across Clinical Status and the 97155 narrative fields. The local engine now:
+- Recasts supported references such as "he," "she," "client," and "the child" as "the beneficiary" when they clearly refer to the documented beneficiary.
+- Converts common informal illness wording in setting events into concise, time-anchored clinical language without assigning an unprovided source.
+- Preserves explicit caregiver/staff attribution while standardizing common source wording (for example, "Mom said..." becomes a mother-reported statement).
+- Builds complete sentences from supported field-specific fragments, including observations, protocol components, clinical questions, evidence/data, rationale, progress, and next steps.
+- Converts supported list entries into joined clinical sentences and standardizes selected ABA abbreviations and terminology.
+- Keeps unsupported or ambiguous statements close to the original wording rather than inventing a behavior, function, intervention, outcome, or source.
+
+This is an incremental rules-based writing system. It is intended to reduce the amount of manual sentence construction, not to replace BCBA clinical judgment or reliably paraphrase every possible sentence. The clinician remains responsible for checking subject references, tense, source attribution, temporal context, and whether the rewritten sentence accurately reflects the session. The later version the product owner plans to develop should be kept as a separate future enhancement; this implementation does not assume or pre-empt its design.
+
