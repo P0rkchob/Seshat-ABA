@@ -29,7 +29,7 @@ test("no canned lead-in sentences are added to the remaining clinical status det
     relevantSettingEvents: "The usual therapist was absent.",
   });
   assert.match(result, /^The client's mood was calm \/ regulated as evidenced by the following direct observations: sitting at the table/);
-  assert.match(result, /Client independently requested a break/);
+  assert.match(result, /The beneficiary independently requested a break/);
   assert.match(result, /Mother reported increased difficulty with transitions at home/);
   assert.match(result, /The usual therapist was absent/);
   assert.doesNotMatch(result, /Direct observations included|Engagement and response included|Caregiver\/staff report:|Relevant setting information:/i);
@@ -93,7 +93,7 @@ test("the mood statement is not generated without direct evidence", () => {
     observedIndicators: "",
     engagementAndResponse: "Client independently requested a break.",
   });
-  assert.equal(result, "Client independently requested a break.");
+  assert.equal(result, "The beneficiary independently requested a break.");
   const review = analyzeClinicalLanguage({
     clinicalPresentation: "Happy / positive",
     observedIndicators: "",
@@ -161,7 +161,7 @@ test("typical-presentation comparison is retained as clinician-authored wording"
     observedIndicators: "smiling and laughing",
     changeFromTypical: "Client needed fewer verbal prompts than usual to transition.",
   });
-  assert.match(result, /Client needed fewer verbal prompts than usual to transition/);
+  assert.match(result, /The beneficiary needed fewer verbal prompts than usual to transition/);
   assert.doesNotMatch(result, /The session information indicated|The beneficiary's presentation varied/);
 });
 
@@ -187,7 +187,7 @@ test("grammar cleanup fixes spacing, capitalization, and terminal punctuation", 
   const result = rewriteClinicalStatus({
     engagementAndResponse: "  client   didn't transition , and remained near the table  "
   });
-  assert.equal(result, "Client did not transition, and remained near the table.");
+  assert.equal(result, "The beneficiary did not transition, and remained near the table.");
 });
 
 test("sentence builder varies structures deterministically without changing the entered facts", () => {
