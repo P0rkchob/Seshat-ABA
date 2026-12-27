@@ -308,7 +308,7 @@ function formalizeCaregiverSource(value) {
   if (!source) return "";
   const roles = { mom: "mother", mommy: "mother", dad: "father", daddy: "father" };
   const role = roles[source[1].toLowerCase()] || source[1].toLowerCase();
-  return normalizeGrammar("The " + role + " reported that " + source[2]);
+  return normalizeGrammar("The " + role + " reported that " + formalizePersonReferences(source[2]));
 }
 
 function rewriteSettingEvent(value) {
