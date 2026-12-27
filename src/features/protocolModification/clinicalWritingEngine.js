@@ -294,8 +294,8 @@ const FIELD_SENTENCE_RULES = {
 
 function formalizePersonReferences(value) {
   let text = cleanText(value);
-  text = text.replace(/(^|[.!?]\s+)(?:he|she|they|the client|client|the child|the patient)\b/gi, (_, boundary) => `${boundary}The beneficiary`);
-  text = text.replace(/(^|[.!?]\s+)(?:his|her|their)\b/gi, (_, boundary) => `${boundary}The beneficiary's`);
+  text = text.replace(/(^|[.!?]\s+)(?:he|she|they|the client|client|the child|the patient)\b/gi, (_, boundary) => boundary + "The beneficiary");
+  text = text.replace(/(^|[.!?]\s+)(?:his|her|their)\b/gi, (_, boundary) => boundary + "The beneficiary's");
   text = text.replace(/\bthe client\b/gi, "the beneficiary");
   text = text.replace(/\bthe child\b/gi, "the beneficiary");
   text = text.replace(/\bthe patient\b/gi, "the beneficiary");
@@ -303,22 +303,44 @@ function formalizePersonReferences(value) {
 }
 
 function formalizeCaregiverSource(value) {
-  let text = cleanText(value);
-  const source = text.match(/^(mom|mother|mommy|dad|father|daddy|caregiver|staff)\s+(?:said|says|reported|reports|shared|stated)\s+(?:that\s+)?(.+)$/i);
+  const source = cleanText(value).match(/^(mom|mother|mommy|dad|father|daddy|caregiver|staff)\s+(?:said|says|reported|reports|shared|stated)\s+(?:that\s+)?(.+)$/i);
   if (!source) return "";
   const roles = { mom: "mother", mommy: "mother", dad: "father", daddy: "father" };
   const role = roles[source[1].toLowerCase()] || source[1].toLowerCase();
-  return normalizeGrammar(`The ${role} reported that ${source[2]}`);
+  return normalizeGrammar("The " + role + " reported that " + source[2]);
 }
 
-function rewriteTemporalSettingEvent(value) {
+function rewriteSettingEvent(value) {
   const text = cleanText(value);
   const match = text.match(/^(?:he|she|they|the client|client|the beneficiary)\s+(?:was|were)\s+(?:sick|ill)\s+(?:for\s+)?(?:the\s+)?past\s+(\d+|one|two|three|four|five|six|seven)\s+days?\.?$/i);
   if (!match) return "";
-  const countValue = match[1].toLowerCase();
-  const count = /^\d+$/.test(countValue) ? Number(countValue) : ["one","two","three","four","five","six","seven"].indexOf(countValue) + 1;
-  const word = numberText(count);
-  return `The beneficiary was ill for the ${word} ${count === 1 ? "day" : "days"} preceding the session.`;
+  const rawCount = match[1].toLowerCase();
+  const count = /^\d+$/.test(rawCount) ? Number(rawCount) : ["one","two","three","four","five","six","seven"].indexOf(rawCount) + 1;
+  return "The beneficiary was ill for the " + numberText(count) + " " + (count === 1 ? "day" : "days") + " preceding the session.";
+}
+
+function rewriteProtocolChange(value) {
+  const text = normalizeClinicalAbbreviations(cleanText(value));
+  const transition = text.match(/^(?:(.+?)\s+)?(changed|increased|decreased|reduced)\s+from\s+(.+?)\s+to\s+(.+)/i);
+  if (!transition) return "";
+  const subject = removeFinalPunctuation(transition[1] || "protocol").replace(/^./, (letter) => letter.toLowerCase());
+  return "The " + subject + " was " + transition[2].toLowerCase() + " from " +
+    removeFinalPunctuation(transition[3]) + " to " + removeFinalPunctuation(transition[4]) + ".";
+}
+
+function rewriteTechniqueList(value, seed = "") {
+  const fragments = splitClinicalFragments(normalizeClinicalAbbreviations(cleanText(value)));
+  if (fragments.length < 2 || fragments.some((part) => /[.!?]/.test(part))) return "";
+  const items = fragments.map(removeFinalPunctuation);
+  const list = items.length === 2 ? items.join(" and ") : items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
+  const variations = [
+    "The BCBA trialed " + list + " during the session.",
+    "The session included BCBA trials of " + list + ".",
+    "The BCBA evaluated " + list + " as part of the clinical work.",
+    "Clinical strategies evaluated during the session included " + list + ".",
+    "The BCBA incorporated trials of " + list + " during the session.",
+  ];
+  return variations[stableHash(seed + "|techniquesAttempted|" + value.toLowerCase()) % variations.length];
 }
 
 function rewriteSentenceForField(key, value) {
@@ -332,6 +354,36 @@ function rewriteSentenceForField(key, value) {
     const settingEvent = rewriteSettingEvent(raw);
     if (settingEvent) return settingEvent;
   }
+  let text = formalizePersonReferences(normalizeClinicalAbbreviations(raw));
+  text = text.replace(/\bwas sick\b/gi, "was ill");
+  text = normalizeGrammar(text);
+  if (!/[.!?]/.test(raw)) {
+    const subject = FIELD_SENTENCE_RULES[key];
+    if (subject && !/^(the beneficiary|the BCBA|the mother|the father|the caregiver|staff|a relevant setting event|the report|the clinical|the protocol|progress|additional)/i.test(text)) {
+      const lower = text.charAt(0).toLowerCase() + text.slice(1).replace(/[.!?]+$/, "");
+      if (key === "observedIndicators" && /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\b/i.test(lower)) {
+        return normalizeGrammar(subject + " " + lower);
+      }
+      if (key === "beneficiaryResponse" && /^(independently|appropriately|successfully|without prompting|with prompting)\b/i.test(lower)) {
+        return normalizeGrammar("The beneficiary responded by " + lower);
+      }
+      return normalizeGrammar(subject + " " + lower);
+    }
+  }
+  return text;
+}
+
+export function rewriteClinicalEntry(key, value, seed = "") {
+  const raw = cleanText(value);
+  if (!raw) return "";
+  if (key === "bcbaAction") {
+    const structured = rewriteBCBAAction(raw, seed);
+    if (structured) return structured;
+  }
+  if (key === "beneficiaryResponse") {
+    const structured = rewriteBeneficiaryResponse(raw);
+    if (structured) return structured;
+  }
   if (key === "specificProtocolChange") {
     const structured = rewriteProtocolChange(raw);
     if (structured) return structured;
@@ -341,37 +393,30 @@ function rewriteSentenceForField(key, value) {
     if (structured) return structured;
   }
   const normalized = normalizeClinicalAbbreviations(raw);
-  const fieldSentence = rewriteSentenceForField(key, normalized);
-  if (fieldSentence !== normalizeGrammar(formalizePersonReferences(normalized))) return fieldSentence;
+  const rewritten = rewriteSentenceForField(key, normalized);
+  if (rewritten !== normalizeGrammar(normalized)) return rewritten;
   const fragments = splitClinicalFragments(normalized);
   if (fragments.length > 1 && fragments.every((part) => !/[.!?]/.test(part))) {
-    let items = fragments.map((part) => removeFinalPunctuation(part));
+    let items = fragments.map(removeFinalPunctuation);
     if (key === "clinicalRationale") {
-      items = items.map((item) => item.replace(/^(increase|decrease|reduce|improve|maintain|support|promote|address)\s+/i, (match) => {
-        const verb = match.trim().toLowerCase();
-        const gerunds = { increase: "increasing", decrease: "decreasing", reduce: "reducing", improve: "improving", maintain: "maintaining", support: "supporting", promote: "promoting", address: "addressing" };
-        return `${gerunds[verb]} `;
-      }));
+      const gerunds = { increase: "increasing", decrease: "decreasing", reduce: "reducing", improve: "improving", maintain: "maintaining", support: "supporting", promote: "promoting", address: "addressing" };
+      items = items.map((item) => item.replace(/^(increase|decrease|reduce|improve|maintain|support|promote|address)\s+/i, (match) => gerunds[match.trim().toLowerCase()] + " "));
     }
-    const list = items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+    const list = items.length === 2 ? items.join(" and ") : items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
     const subjects = {
-      protocolReviewed: ["The protocol components reviewed included", "The BCBA's protocol review addressed", "Review of the treatment protocol focused on", "The session's protocol evaluation covered", "The BCBA examined the following protocol components:"],
-      problemEvaluated: ["The clinical questions evaluated included", "The BCBA's clinical review focused on", "The primary clinical concerns examined were", "Evaluation during the session addressed", "The clinical questions considered included"],
-      evidenceReviewed: ["The evidence reviewed included", "The BCBA considered the following clinical evidence:", "Clinical review incorporated", "The information examined during the session included", "The clinical record review addressed"],
-      baselineOrRecentData: ["The available baseline or recent data included", "Review of recent data focused on", "The data considered during the session included", "The BCBA reviewed the following baseline or recent information:", "Recent measurement information included"],
-      clinicalRationale: ["The documented clinical considerations included", "The clinical rationale focused on", "The action was considered in relation to", "The clinical decision was informed by", "The rationale documented for this work included"],
-      implementationOrDemonstration: ["The procedure was demonstrated through", "The BCBA modeled the procedure using", "Implementation or demonstration involved", "The procedure was practiced through", "The BCBA demonstrated the following components:"],
-      treatmentOutcome: ["The observed outcomes included", "Session outcomes included", "The outcome information documented was", "The clinical results observed included", "The session produced the following observed outcomes:"],
-      responseToSignificantOthers: ["The beneficiary's interactions with significant others included", "Responses during interactions with significant others included", "The beneficiary responded to significant others by", "Interactions with significant others involved", "The observed responses to significant others included"],
-      progressTowardGoals: ["Progress toward treatment goals included", "Goal-related progress was reflected in", "The session provided evidence of progress through", "Progress documented for current goals included", "The beneficiary demonstrated goal-related progress through"],
-      nextSteps: ["Planned follow-up activities include", "The next clinical steps are to", "Ongoing monitoring will address", "The BCBA plans to", "Follow-up will focus on"],
-      additionalNotes: ["Additional session details included", "Other relevant clinical information included", "The note also documents", "Additional information from the session included", "Other session-specific details were"],
+      protocolReviewed: "The protocol components reviewed included",
+      problemEvaluated: "The clinical questions evaluated included",
+      evidenceReviewed: "The clinical evidence reviewed included",
+      baselineOrRecentData: "The available baseline or recent data included",
+      clinicalRationale: "The clinical rationale included",
+      implementationOrDemonstration: "The BCBA demonstrated the procedure through",
+      treatmentOutcome: "The observed treatment outcomes included",
+      responseToSignificantOthers: "The beneficiary's interactions with significant others included",
+      progressTowardGoals: "Progress toward treatment goals included",
+      nextSteps: "Planned follow-up activities include",
+      additionalNotes: "Additional session details included",
     };
-    if (subjects[key]) {
-      const options = subjects[key];
-      const lead = options[stableHash(`${seed}|${key}|${raw.toLowerCase()}`) % options.length];
-      return `${lead} ${list}.`;
-    }
+    if (subjects[key]) return normalizeGrammar(subjects[key] + " " + list);
   }
   return rewriteSentenceForField(key, normalized);
 }
