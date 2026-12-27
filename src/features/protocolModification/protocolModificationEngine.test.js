@@ -18,8 +18,8 @@ test("clinical status combines brief answers and separates direct observation fr
     relevantSettingEvents: "the usual therapist was absent",
   });
   assert.match(note, /The client's mood was happy \/ positive as evidenced by the following direct observations: smiling when greeted and waving to staff/);
-  assert.match(note, /Transitioned to the table with one verbal prompt/);
-  assert.match(note, /Mother reported disrupted sleep the prior evening/);
+  assert.match(note, /The beneficiary transitioned to the table with one verbal prompt/);
+  assert.match(note, /The mother reported disrupted sleep the prior evening/);
   assert.match(note, /The usual therapist was absent/);
   assert.doesNotMatch(note, /Regarding participation|Caregiver\/staff report:|Relevant contextual information included/);
   assert.doesNotMatch(note, /Date of service|Rendering provider|Beneficiary:/);
@@ -80,6 +80,6 @@ test("local clinical status rewrite can replace only the clinical status paragra
     clinicalStatusOverride: "The beneficiary greeted staff with a smile and wave before transitioning to the work area.",
   });
   assert.match(note, /^The beneficiary greeted staff with a smile and wave/);
-  assert.match(note, /Functional communication training/);
+  assert.match(note, /functional communication training/i);
   assert.doesNotMatch(note, /presented as happy \/ positive/);
 });
