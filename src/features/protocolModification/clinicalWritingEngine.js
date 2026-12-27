@@ -393,7 +393,8 @@ export function rewriteClinicalEntry(key, value, seed = "") {
     const structured = rewriteTechniqueList(raw, seed);
     if (structured) return structured;
   }
-  const normalized = normalizeClinicalAbbreviations(raw);
+  let normalized = normalizeClinicalAbbreviations(raw);
+  if (key === "nextSteps") normalized = normalized.replace(/\bnext session\b/gi, "during the next session");
   const fragments = splitClinicalFragments(normalized);
   if (fragments.length > 1 && fragments.every((part) => !/[.!?]/.test(part))) {
     let items = fragments.map(removeFinalPunctuation);
