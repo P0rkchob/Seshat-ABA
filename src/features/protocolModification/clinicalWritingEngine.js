@@ -394,8 +394,6 @@ export function rewriteClinicalEntry(key, value, seed = "") {
     if (structured) return structured;
   }
   const normalized = normalizeClinicalAbbreviations(raw);
-  const rewritten = rewriteSentenceForField(key, normalized);
-  if (rewritten !== normalizeGrammar(normalized)) return rewritten;
   const fragments = splitClinicalFragments(normalized);
   if (fragments.length > 1 && fragments.every((part) => !/[.!?]/.test(part))) {
     let items = fragments.map(removeFinalPunctuation);
@@ -414,7 +412,7 @@ export function rewriteClinicalEntry(key, value, seed = "") {
       treatmentOutcome: "The observed treatment outcomes included",
       responseToSignificantOthers: "The beneficiary's interactions with significant others included",
       progressTowardGoals: "Progress toward treatment goals included",
-      nextSteps: "Planned follow-up activities include",
+      nextSteps: "The BCBA plans to",
       additionalNotes: "Additional session details included",
     };
     if (subjects[key]) return normalizeGrammar(subjects[key] + " " + list);
