@@ -30,7 +30,7 @@ test("no canned lead-in sentences are added to the remaining clinical status det
   });
   assert.match(result, /^The client's mood was calm \/ regulated as evidenced by the following direct observations: sitting at the table/);
   assert.match(result, /The beneficiary independently requested a break/);
-  assert.match(result, /Mother reported increased difficulty with transitions at home/);
+  assert.match(result, /The mother reported increased difficulty with transitions at home/);
   assert.match(result, /The usual therapist was absent/);
   assert.doesNotMatch(result, /Direct observations included|Engagement and response included|Caregiver\/staff report:|Relevant setting information:/i);
 });
@@ -108,7 +108,7 @@ test("the engine preserves clinician wording while normalizing whitespace and co
     engagementAndResponse: "Client didn't leave the activity area.",
   });
   assert.match(result, /The client's mood was neutral \/ typical as evidenced by the following direct observations: looking toward the instructor\./);
-  assert.match(result, /Client did not leave the activity area\./);
+  assert.match(result, /The beneficiary did not leave the activity area\./);
 });
 
 test("duplicate fragments are removed without adding clinical details", () => {
