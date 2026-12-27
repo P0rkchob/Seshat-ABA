@@ -269,14 +269,90 @@ function rewriteBeneficiaryResponse(value) {
   return "";
 }
 
-function rewriteSettingEvent(value) {
+const FIELD_SENTENCE_RULES = {
+  observedIndicators: "The beneficiary was observed",
+  engagementAndResponse: "The beneficiary",
+  caregiverOrStaffReport: "The report indicated that",
+  relevantSettingEvents: "A relevant setting event was",
+  changeFromTypical: "The documented comparison with the beneficiary's typical presentation was",
+  protocolReviewed: "The protocol component reviewed was",
+  problemEvaluated: "The clinical concern evaluated was",
+  evidenceReviewed: "The clinical evidence reviewed included",
+  baselineOrRecentData: "The available data indicated",
+  bcbaAction: "The BCBA",
+  specificProtocolChange: "The protocol change involved",
+  clinicalRationale: "The clinical rationale included",
+  implementationOrDemonstration: "The BCBA demonstrated the procedure by",
+  techniquesAttempted: "The BCBA evaluated the following strategies",
+  beneficiaryResponse: "The beneficiary",
+  treatmentOutcome: "The observed treatment outcome included",
+  responseToSignificantOthers: "The beneficiary's interaction with significant others included",
+  progressTowardGoals: "Progress toward treatment goals was reflected in",
+  nextSteps: "The planned next steps are to",
+  additionalNotes: "Additional session information included",
+};
+
+function formalizePersonReferences(value) {
+  let text = cleanText(value);
+  text = text.replace(/(^|[.!?]\\s+)(?:he|she|they|the client|client|the child|the patient)\\b/gi, (_, boundary) => `${boundary}The beneficiary`);
+  text = text.replace(/(^|[.!?]\\s+)(?:his|her|their)\\b/gi, (_, boundary) => `${boundary}The beneficiary's`);
+  text = text.replace(/\\bthe client\\b/gi, "the beneficiary");
+  text = text.replace(/\\bthe child\\b/gi, "the beneficiary");
+  text = text.replace(/\\bthe patient\\b/gi, "the beneficiary");
+  return text;
+}
+
+function formalizeCaregiverSource(value) {
+  let text = cleanText(value);
+  const source = text.match(/^(mom|mother|mommy|dad|father|daddy|caregiver|staff)\\s+(?:said|says|reported|reports|shared|stated)\\s+(?:that\\s+)?(.+)$/i);
+  if (!source) return "";
+  const roles = { mom: "mother", mommy: "mother", dad: "father", daddy: "father" };
+  const role = roles[source[1].toLowerCase()] || source[1].toLowerCase();
+  return normalizeGrammar(`The ${role} reported that ${source[2]}`);
+}
+
+function rewriteTemporalSettingEvent(value) {
   const text = cleanText(value);
-  const illness = text.match(/^(?:he|she|they|the client|the beneficiary)\\s+(?:was|were)\\s+(?:sick|ill)\\s+(?:for\\s+)?the\\s+past\\s+(\\d+)\\s+days?\\.?$/i);
-  if (illness) {
-    const count = numberText(illness[1]);
-    return `The beneficiary was ill for the ${count} ${Number(illness[1]) === 1 ? "day" : "days"} preceding the session.`;
+  const match = text.match(/^(?:he|she|they|the client|client|the beneficiary)\\s+(?:was|were)\\s+(?:sick|ill)\\s+(?:for\\s+)?(?:the\\s+)?past\\s+(\\d+|one|two|three|four|five|six|seven)\\s+days?\\.?$/i);
+  if (!match) return "";
+  const countValue = match[1].toLowerCase();
+  const count = /^\\d+$/.test(countValue) ? Number(countValue) : ["one","two","three","four","five","six","seven"].indexOf(countValue) + 1;
+  const word = numberText(count);
+  return `The beneficiary was ill for the ${word} ${count === 1 ? "day" : "days"} preceding the session.`;
+}
+
+function rewriteSentenceForField(key, value) {
+  const raw = cleanText(value);
+  if (!raw) return "";
+  if (key === "caregiverOrStaffReport") {
+    const attributed = formalizeCaregiverSource(raw);
+    if (attributed) return attributed;
   }
-  return "";
+  if (key === "relevantSettingEvents") {
+    const temporal = rewriteTemporalSettingEvent(raw);
+    if (temporal) return temporal;
+  }
+  let text = formalizePersonReferences(raw);
+  text = text.replace(/\\bwas sick\\b/gi, "was ill");
+  text = normalizeGrammar(text);
+  if (!/[.!?]/.test(raw)) {
+    const subject = FIELD_SENTENCE_RULES[key];
+    if (subject && !/^(the beneficiary|the BCBA|the mother|the father|the caregiver|staff|a relevant setting event|the report|the clinical|the protocol|progress|additional)/i.test(text)) {
+      const lower = text.charAt(0).toLowerCase() + text.slice(1).replace(/[.!?]+$/, "");
+      if (key === "observedIndicators" && /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\\b/i.test(lower)) {
+        return normalizeGrammar(`${subject} ${lower}`);
+      }
+      if (key === "beneficiaryResponse" && /^(independently|appropriately|successfully|without prompting|with prompting)\\b/i.test(lower)) {
+        return normalizeGrammar(`The beneficiary responded by ${lower}`);
+      }
+      return normalizeGrammar(`${subject} ${lower}`);
+    }
+  }
+  return text;
+}
+
+function rewriteSettingEvent(value) {
+  return rewriteTemporalSettingEvent(value);
 }
 
 function rewriteProtocolChange(value) {
@@ -330,6 +406,8 @@ export function rewriteClinicalEntry(key, value, seed = "") {
     if (structured) return structured;
   }
   const normalized = normalizeClinicalAbbreviations(raw);
+  const fieldSentence = rewriteSentenceForField(key, normalized);
+  if (fieldSentence !== normalizeGrammar(formalizePersonReferences(normalized))) return fieldSentence;
   const fragments = splitClinicalFragments(normalized);
   if (fragments.length > 1 && fragments.every((part) => !/[.!?]/.test(part))) {
     let items = fragments.map((part) => removeFinalPunctuation(part));
@@ -360,7 +438,7 @@ export function rewriteClinicalEntry(key, value, seed = "") {
       return `${lead} ${list}.`;
     }
   }
-  return normalizeGrammar(normalized);
+  return rewriteSentenceForField(key, normalized);
 }
 
 const normalizeForTemplate = (value) => removeFinalPunctuation(normalizeGrammar(value)).replace(/\.$/, "");
