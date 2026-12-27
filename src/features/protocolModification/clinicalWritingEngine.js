@@ -269,6 +269,16 @@ function rewriteBeneficiaryResponse(value) {
   return "";
 }
 
+function rewriteSettingEvent(value) {
+  const text = cleanText(value);
+  const illness = text.match(/^(?:he|she|they|the client|the beneficiary)\\s+(?:was|were)\\s+(?:sick|ill)\\s+(?:for\\s+)?the\\s+past\\s+(\\d+)\\s+days?\\.?$/i);
+  if (illness) {
+    const count = numberText(illness[1]);
+    return `The beneficiary was ill for the ${count} ${Number(illness[1]) === 1 ? "day" : "days"} preceding the session.`;
+  }
+  return "";
+}
+
 function rewriteProtocolChange(value) {
   const text = normalizeClinicalAbbreviations(cleanText(value));
   const transition = text.match(/^(?:(.+?)\s+)?(changed|increased|decreased|reduced)\s+from\s+(.+?)\s+to\s+(.+)/i);
@@ -311,7 +321,7 @@ export function rewriteClinicalEntry(key, value, seed = "") {
     const structured = rewriteBeneficiaryResponse(raw);
     if (structured) return structured;
   }
-  if (key === "specificProtocolChange") {
+  if (key === "relevantSettingEvents") {\n    const settingEvent = rewriteSettingEvent(raw);\n    if (settingEvent) return settingEvent;\n  }\n  if (key === "specificProtocolChange") {
     const structured = rewriteProtocolChange(raw);
     if (structured) return structured;
   }
@@ -429,12 +439,12 @@ export function rewriteClinicalStatus(form = {}) {
 
   const observationText = presentation && observations ? "" : source.observedIndicators;
   const remaining = [
-    observationText,
-    source.engagementAndResponse,
-    source.caregiverOrStaffReport,
-    source.relevantSettingEvents,
-    source.changeFromTypical,
-  ].map((value) => normalizeGrammar(value)).filter((fragment) => {
+    ["observedIndicators", observationText],
+    ["engagementAndResponse", source.engagementAndResponse],
+    ["caregiverOrStaffReport", source.caregiverOrStaffReport],
+    ["relevantSettingEvents", source.relevantSettingEvents],
+    ["changeFromTypical", source.changeFromTypical],
+  ].map(([key, value]) => rewriteClinicalEntry(key, value)).filter((fragment) => {
     const fragmentText = removeFinalPunctuation(fragment).toLowerCase();
     return !(presentation && observations && fragmentText === observations.toLowerCase());
   });
