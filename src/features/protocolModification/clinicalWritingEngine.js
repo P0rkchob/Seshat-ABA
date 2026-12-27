@@ -308,7 +308,9 @@ function formalizeCaregiverSource(value) {
   if (!source) return "";
   const roles = { mom: "mother", mommy: "mother", dad: "father", daddy: "father" };
   const role = roles[source[1].toLowerCase()] || source[1].toLowerCase();
-  return normalizeGrammar("The " + role + " reported that " + formalizePersonReferences(source[2]));
+  const detail = formalizePersonReferences(source[2]);
+  const hasClause = /^(?:the beneficiary|there|the school|the teacher|staff|he|she|they)\\b.*\\b(?:is|was|were|has|had|did|does|will|can|could|engaged|demonstrated|requested|transitioned|experienced)\\b/i.test(detail);
+  return normalizeGrammar("The " + role + " reported " + (hasClause ? "that " : "") + detail);
 }
 
 function rewriteSettingEvent(value) {
