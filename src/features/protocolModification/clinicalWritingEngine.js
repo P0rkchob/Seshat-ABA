@@ -294,17 +294,17 @@ const FIELD_SENTENCE_RULES = {
 
 function formalizePersonReferences(value) {
   let text = cleanText(value);
-  text = text.replace(/(^|[.!?]\\s+)(?:he|she|they|the client|client|the child|the patient)\\b/gi, (_, boundary) => `${boundary}The beneficiary`);
-  text = text.replace(/(^|[.!?]\\s+)(?:his|her|their)\\b/gi, (_, boundary) => `${boundary}The beneficiary's`);
-  text = text.replace(/\\bthe client\\b/gi, "the beneficiary");
-  text = text.replace(/\\bthe child\\b/gi, "the beneficiary");
-  text = text.replace(/\\bthe patient\\b/gi, "the beneficiary");
+  text = text.replace(/(^|[.!?]\s+)(?:he|she|they|the client|client|the child|the patient)\b/gi, (_, boundary) => `${boundary}The beneficiary`);
+  text = text.replace(/(^|[.!?]\s+)(?:his|her|their)\b/gi, (_, boundary) => `${boundary}The beneficiary's`);
+  text = text.replace(/\bthe client\b/gi, "the beneficiary");
+  text = text.replace(/\bthe child\b/gi, "the beneficiary");
+  text = text.replace(/\bthe patient\b/gi, "the beneficiary");
   return text;
 }
 
 function formalizeCaregiverSource(value) {
   let text = cleanText(value);
-  const source = text.match(/^(mom|mother|mommy|dad|father|daddy|caregiver|staff)\\s+(?:said|says|reported|reports|shared|stated)\\s+(?:that\\s+)?(.+)$/i);
+  const source = text.match(/^(mom|mother|mommy|dad|father|daddy|caregiver|staff)\s+(?:said|says|reported|reports|shared|stated)\s+(?:that\s+)?(.+)$/i);
   if (!source) return "";
   const roles = { mom: "mother", mommy: "mother", dad: "father", daddy: "father" };
   const role = roles[source[1].toLowerCase()] || source[1].toLowerCase();
@@ -313,10 +313,10 @@ function formalizeCaregiverSource(value) {
 
 function rewriteTemporalSettingEvent(value) {
   const text = cleanText(value);
-  const match = text.match(/^(?:he|she|they|the client|client|the beneficiary)\\s+(?:was|were)\\s+(?:sick|ill)\\s+(?:for\\s+)?(?:the\\s+)?past\\s+(\\d+|one|two|three|four|five|six|seven)\\s+days?\\.?$/i);
+  const match = text.match(/^(?:he|she|they|the client|client|the beneficiary)\s+(?:was|were)\s+(?:sick|ill)\s+(?:for\s+)?(?:the\s+)?past\s+(\d+|one|two|three|four|five|six|seven)\s+days?\.?$/i);
   if (!match) return "";
   const countValue = match[1].toLowerCase();
-  const count = /^\\d+$/.test(countValue) ? Number(countValue) : ["one","two","three","four","five","six","seven"].indexOf(countValue) + 1;
+  const count = /^\d+$/.test(countValue) ? Number(countValue) : ["one","two","three","four","five","six","seven"].indexOf(countValue) + 1;
   const word = numberText(count);
   return `The beneficiary was ill for the ${word} ${count === 1 ? "day" : "days"} preceding the session.`;
 }
@@ -333,16 +333,16 @@ function rewriteSentenceForField(key, value) {
     if (temporal) return temporal;
   }
   let text = formalizePersonReferences(raw);
-  text = text.replace(/\\bwas sick\\b/gi, "was ill");
+  text = text.replace(/\bwas sick\b/gi, "was ill");
   text = normalizeGrammar(text);
   if (!/[.!?]/.test(raw)) {
     const subject = FIELD_SENTENCE_RULES[key];
     if (subject && !/^(the beneficiary|the BCBA|the mother|the father|the caregiver|staff|a relevant setting event|the report|the clinical|the protocol|progress|additional)/i.test(text)) {
       const lower = text.charAt(0).toLowerCase() + text.slice(1).replace(/[.!?]+$/, "");
-      if (key === "observedIndicators" && /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\\b/i.test(lower)) {
+      if (key === "observedIndicators" && /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\b/i.test(lower)) {
         return normalizeGrammar(`${subject} ${lower}`);
       }
-      if (key === "beneficiaryResponse" && /^(independently|appropriately|successfully|without prompting|with prompting)\\b/i.test(lower)) {
+      if (key === "beneficiaryResponse" && /^(independently|appropriately|successfully|without prompting|with prompting)\b/i.test(lower)) {
         return normalizeGrammar(`The beneficiary responded by ${lower}`);
       }
       return normalizeGrammar(`${subject} ${lower}`);
