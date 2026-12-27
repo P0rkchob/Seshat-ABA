@@ -83,7 +83,7 @@ test("field-aware rewriting creates complete sentences from supported fragments"
   );
   assert.equal(
     rewriteClinicalEntry("nextSteps", "continue monitoring prompt levels, review data next session"),
-    "Planned follow-up activities include continue monitoring prompt levels and review data next session."
+    "The BCBA plans to continue monitoring prompt levels and review data during the next session."
   );
 });
 
