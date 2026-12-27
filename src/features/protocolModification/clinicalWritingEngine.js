@@ -364,7 +364,7 @@ function rewriteSentenceForField(key, value) {
     const subject = FIELD_SENTENCE_RULES[key];
     if (subject && !/^(the beneficiary|the BCBA|the mother|the father|the caregiver|staff|a relevant setting event|the report|the clinical|the protocol|progress|additional)/i.test(text)) {
       const lower = text.charAt(0).toLowerCase() + text.slice(1).replace(/[.!?]+$/, "");
-      if (key === "observedIndicators" && /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\b/i.test(lower)) {
+      if (["observedIndicators", "engagementAndResponse"].includes(key) && /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\b/i.test(lower)) {
         return normalizeGrammar(subject + " " + lower);
       }
       if (key === "beneficiaryResponse" && /^(independently|appropriately|successfully|without prompting|with prompting)\b/i.test(lower)) {
@@ -504,10 +504,9 @@ export function rewriteClinicalStatus(form = {}) {
     ["caregiverOrStaffReport", source.caregiverOrStaffReport],
     ["relevantSettingEvents", source.relevantSettingEvents],
     ["changeFromTypical", source.changeFromTypical],
-  ].map(([key, value]) => rewriteClinicalEntry(key, value)).filter((fragment) => {
-    const fragmentText = removeFinalPunctuation(fragment).toLowerCase();
-    return !(presentation && observations && fragmentText === observations.toLowerCase());
-  });
+  ].filter(([, value]) => !(presentation && observations &&
+    removeFinalPunctuation(value).toLowerCase() === observations.toLowerCase()))
+    .map(([key, value]) => rewriteClinicalEntry(key, value));
 
   fragments.push(...remaining);
   return deduplicate(fragments).join(" ");
