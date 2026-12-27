@@ -518,7 +518,8 @@ export function rewriteClinicalStatus(form = {}) {
   const source = form && typeof form === "object" ? form : {};
   const fragments = [];
   const presentation = cleanText(source.clinicalPresentation);
-  const observations = removeFinalPunctuation(source.observedIndicators);
+  const originalObservations = removeFinalPunctuation(source.observedIndicators);
+  const observations = removeFinalPunctuation(formalizePersonReferences(originalObservations));
 
   if (presentation && observations) {
     fragments.push(`The client's mood was ${presentation.toLowerCase()} as evidenced by the following direct observations: ${observations}.`);
@@ -532,7 +533,7 @@ export function rewriteClinicalStatus(form = {}) {
     ["relevantSettingEvents", source.relevantSettingEvents],
     ["changeFromTypical", source.changeFromTypical],
   ].filter(([, value]) => !(presentation && observations &&
-    removeFinalPunctuation(value).toLowerCase() === observations.toLowerCase()))
+    removeFinalPunctuation(value).toLowerCase() === originalObservations.toLowerCase()))
     .map(([key, value]) => rewriteClinicalEntry(key, value));
 
   fragments.push(...remaining);
