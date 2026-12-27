@@ -20,6 +20,17 @@ test("opening sentence uses the selected mood and direct observation examples", 
   );
 });
 
+test("mood evidence uses a formal beneficiary reference when a pronoun is entered", () => {
+  const result = rewriteClinicalStatus({
+    clinicalPresentation: "Happy / positive",
+    observedIndicators: "He smiled and waved to staff.",
+  });
+  assert.equal(
+    result,
+    "The client's mood was happy / positive as evidenced by the following direct observations: The beneficiary smiled and waved to staff."
+  );
+});
+
 test("no canned lead-in sentences are added to the remaining clinical status details", () => {
   const result = rewriteClinicalStatus({
     clinicalPresentation: "Calm / regulated",
