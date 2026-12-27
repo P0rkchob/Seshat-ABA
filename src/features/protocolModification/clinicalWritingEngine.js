@@ -309,7 +309,7 @@ function formalizeCaregiverSource(value) {
   const roles = { mom: "mother", mommy: "mother", dad: "father", daddy: "father" };
   const role = roles[source[1].toLowerCase()] || source[1].toLowerCase();
   const detail = formalizePersonReferences(source[2]);
-  const hasClause = /^(?:the beneficiary|there|the school|the teacher|staff|he|she|they)\\b.*\\b(?:is|was|were|has|had|did|does|will|can|could|engaged|demonstrated|requested|transitioned|experienced)\\b/i.test(detail);
+  const hasClause = /^(?:the beneficiary|there|the school|the teacher|staff|he|she|they)\b.*\b(?:is|was|were|has|had|did|does|will|can|could|engaged|demonstrated|requested|transitioned|experienced)\b/i.test(detail);
   return normalizeGrammar("The " + role + " reported " + (hasClause ? "that " : "") + detail);
 }
 
