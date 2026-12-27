@@ -217,12 +217,15 @@ function normalizeClinicalAbbreviations(value) {
     .replace(/\bmins?\.?\b/gi, "minutes")
     .replace(/\bsecs?\.?\b/gi, "seconds")
     .replace(/\bindep(?:endent)?\.?\b/gi, "independently")
-    .replace(/\bverbal prompts?\b/gi, "verbal prompts")
     .replace(/\btable work\b/gi, "table-based instruction")
     .replace(/\bprompt delay\b/gi, "prompt-delay procedure")
-    .replace(/\b(\d+)\s+verbal prompts?\b/gi, (_, count) => `${numberText(count)} verbal prompts`)
-    .replace(/\b(\d+)\s+trials?\b/gi, (_, count) => `${numberText(count)} trials`)
-    .replace(/\b(\d+)\s+opportunities\b/gi, (_, count) => `${numberText(count)} opportunities`);
+    .replace(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+verbal prompts?\b/gi, (_, count) => {
+      const numeric = Number.isNaN(Number(count)) ? count.toLowerCase() : numberText(count);
+      const singular = count === "1" || count.toLowerCase() === "one";
+      return numeric + " verbal prompt" + (singular ? "" : "s");
+    })
+    .replace(/\b(\d+)\s+trials?\b/gi, (_, count) => numberText(count) + " trials")
+    .replace(/\b(\d+)\s+opportunities\b/gi, (_, count) => numberText(count) + " opportunities");
 }
 
 function rewriteBCBAAction(value, seed) {
@@ -361,18 +364,41 @@ function rewriteSentenceForField(key, value) {
   let text = formalizePersonReferences(normalizeClinicalAbbreviations(raw));
   text = text.replace(/\bwas sick\b/gi, "was ill");
   text = normalizeGrammar(text);
-  if (!/[.!?]/.test(raw)) {
-    const subject = FIELD_SENTENCE_RULES[key];
-    if (subject && !/^(the beneficiary|the BCBA|the mother|the father|the caregiver|staff|a relevant setting event|the report|the clinical|the protocol|progress|additional)/i.test(text)) {
-      const lower = text.charAt(0).toLowerCase() + text.slice(1).replace(/[.!?]+$/, "");
-      if (["observedIndicators", "engagementAndResponse"].includes(key) && /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\b/i.test(lower)) {
-        return normalizeGrammar(subject + " " + lower);
-      }
-      if (key === "beneficiaryResponse" && /^(independently|appropriately|successfully|without prompting|with prompting)\b/i.test(lower)) {
-        return normalizeGrammar("The beneficiary responded by " + lower);
-      }
-      return normalizeGrammar(subject + " " + lower);
+  if (/[.!?]/.test(raw)) return text;
+
+  const lower = text.charAt(0).toLowerCase() + text.slice(1).replace(/[.!?]+$/, "");
+  if (["observedIndicators", "engagementAndResponse"].includes(key) &&
+      /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\b/i.test(lower)) {
+    return normalizeGrammar("The beneficiary was observed " + lower);
+  }
+  if (key === "beneficiaryResponse" &&
+      /^(independently|appropriately|successfully|without prompting|with prompting|requested|completed|transitioned|returned|tolerated|communicated|initiated|engaged)\b/i.test(lower)) {
+    return normalizeGrammar("The beneficiary " + lower);
+  }
+  if (key === "relevantSettingEvents" &&
+      /^(?:the )?usual therapist was absent$/i.test(removeFinalPunctuation(text))) {
+    return normalizeGrammar("The usual therapist was absent");
+  }
+  const singlePrefixes = {
+    protocolReviewed: "The protocol component reviewed was",
+    problemEvaluated: "The clinical concern evaluated was",
+    evidenceReviewed: "The clinical evidence reviewed included",
+    baselineOrRecentData: "The available data indicated",
+    clinicalRationale: "The clinical rationale included",
+    implementationOrDemonstration: "The BCBA demonstrated the procedure by",
+    techniquesAttempted: "Techniques attempted during the session included",
+    treatmentOutcome: "The observed treatment outcome included",
+    responseToSignificantOthers: "The beneficiary's interaction with significant others involved",
+    progressTowardGoals: "Progress toward treatment goals was reflected in",
+    nextSteps: "The BCBA plans to",
+    additionalNotes: "Additional session information included",
+  };
+  if (singlePrefixes[key] && !/^(the beneficiary|the BCBA|the mother|the father|the caregiver|staff|the clinical|the protocol|progress|additional)/i.test(text)) {
+    if (key === "clinicalRationale") {
+      const gerunds = { increase: "increasing", decrease: "decreasing", reduce: "reducing", improve: "improving", maintain: "maintaining", support: "supporting", promote: "promoting", address: "addressing" };
+      text = text.replace(/^(increase|decrease|reduce|improve|maintain|support|promote|address)\s+/i, (match) => gerunds[match.trim().toLowerCase()] + " ");
     }
+    return normalizeGrammar(singlePrefixes[key] + " " + text.charAt(0).toLowerCase() + text.slice(1));
   }
   return text;
 }
