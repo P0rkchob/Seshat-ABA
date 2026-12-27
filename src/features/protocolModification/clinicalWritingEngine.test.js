@@ -35,6 +35,14 @@ test("no canned lead-in sentences are added to the remaining clinical status det
   assert.doesNotMatch(result, /Direct observations included|Engagement and response included|Caregiver\/staff report:|Relevant setting information:/i);
 });
 
+test("setting-event wording is rewritten into objective clinical language without inventing a source", () => {
+  const result = rewriteClinicalStatus({
+    relevantSettingEvents: "He was sick the past 2 days",
+  });
+  assert.equal(result, "The beneficiary was ill for the two days preceding the session.");
+  assert.doesNotMatch(result, /caregiver reported|mother reported|father reported/i);
+});
+
 test("the mood statement is not generated without direct evidence", () => {
   const result = rewriteClinicalStatus({
     clinicalPresentation: "Happy / positive",
