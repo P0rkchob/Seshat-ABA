@@ -329,75 +329,10 @@ function rewriteSentenceForField(key, value) {
     if (attributed) return attributed;
   }
   if (key === "relevantSettingEvents") {
-    const temporal = rewriteTemporalSettingEvent(raw);
-    if (temporal) return temporal;
+    const settingEvent = rewriteSettingEvent(raw);
+    if (settingEvent) return settingEvent;
   }
-  let text = formalizePersonReferences(raw);
-  text = text.replace(/\bwas sick\b/gi, "was ill");
-  text = normalizeGrammar(text);
-  if (!/[.!?]/.test(raw)) {
-    const subject = FIELD_SENTENCE_RULES[key];
-    if (subject && !/^(the beneficiary|the BCBA|the mother|the father|the caregiver|staff|a relevant setting event|the report|the clinical|the protocol|progress|additional)/i.test(text)) {
-      const lower = text.charAt(0).toLowerCase() + text.slice(1).replace(/[.!?]+$/, "");
-      if (key === "observedIndicators" && /^(smiling|laughing|waving|crying|looking|sitting|standing|walking|playing|requesting|speaking|yelling|pushing|hitting|transitioning)\b/i.test(lower)) {
-        return normalizeGrammar(`${subject} ${lower}`);
-      }
-      if (key === "beneficiaryResponse" && /^(independently|appropriately|successfully|without prompting|with prompting)\b/i.test(lower)) {
-        return normalizeGrammar(`The beneficiary responded by ${lower}`);
-      }
-      return normalizeGrammar(`${subject} ${lower}`);
-    }
-  }
-  return text;
-}
-
-function rewriteSettingEvent(value) {
-  return rewriteTemporalSettingEvent(value);
-}
-
-function rewriteProtocolChange(value) {
-  const text = normalizeClinicalAbbreviations(cleanText(value));
-  const transition = text.match(/^(?:(.+?)\s+)?(changed|increased|decreased|reduced)\s+from\s+(.+?)\s+to\s+(.+)/i);
-  if (transition) {
-    const subject = removeFinalPunctuation(transition[1] || "protocol").replace(/^./, (letter) => letter.toLowerCase());
-    const action = transition[2].toLowerCase();
-    return `The ${subject} was ${action} from ${removeFinalPunctuation(transition[3])} to ${removeFinalPunctuation(transition[4])}.`;
-  }
-  return "";
-}
-
-function rewriteTechniqueList(value, seed = "") {
-  const fragments = splitClinicalFragments(normalizeClinicalAbbreviations(cleanText(value)));
-  if (fragments.length < 2 || fragments.some((part) => /[.!?]/.test(part))) return "";
-  const items = fragments.map((part) => removeFinalPunctuation(part));
-  const list = items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
-  const variations = [
-    `The BCBA trialed ${list} during the session.`,
-    `The session included BCBA trials of ${list}.`,
-    `The BCBA evaluated ${list} as part of the clinical work.`,
-    `Clinical strategies evaluated during the session included ${list}.`,
-    `The BCBA incorporated trials of ${list} during the session.`,
-  ];
-  return variations[stableHash(`${seed}|techniquesAttempted|${value.toLowerCase()}`) % variations.length];
-}
-
-/**
- * Rewrites concise clinician entries into complete sentences using field-aware
- * rules. It preserves the supplied facts and leaves ambiguous fragments for
- * clinician review rather than guessing at their meaning.
- */
-export function rewriteClinicalEntry(key, value, seed = "") {
-  const raw = cleanText(value);
-  if (!raw) return "";
-  if (key === "bcbaAction") {
-    const structured = rewriteBCBAAction(raw, seed);
-    if (structured) return structured;
-  }
-  if (key === "beneficiaryResponse") {
-    const structured = rewriteBeneficiaryResponse(raw);
-    if (structured) return structured;
-  }
-  if (key === "relevantSettingEvents") {\n    const settingEvent = rewriteSettingEvent(raw);\n    if (settingEvent) return settingEvent;\n  }\n  if (key === "specificProtocolChange") {
+  if (key === "specificProtocolChange") {
     const structured = rewriteProtocolChange(raw);
     if (structured) return structured;
   }
