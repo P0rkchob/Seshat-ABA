@@ -6,7 +6,8 @@ const characterCount = document.getElementById("characterCount");
 const pageLabel = document.getElementById("pageLabel");
 
 let observing = false;
-let activeTabId = null;\nconst panelPort = chrome.runtime.connect({ name: "seshat-live-feedback-panel" });
+let activeTabId = null;
+const panelPort = chrome.runtime.connect({ name: "seshat-live-feedback-panel" });
 
 async function getActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -40,11 +41,13 @@ toggleButton.addEventListener("click", async () => {
       await chrome.tabs.sendMessage(tab.id, { type: "SLS_START_OBSERVING" });
       activeTabId = tab.id;
       observing = true;
+      chrome.runtime.sendMessage({ type: "SLS_OBSERVING_STARTED", tabId: tab.id }).catch(() => {});
       renderStatus();
     } else {
       await chrome.tabs.sendMessage(tab.id, { type: "SLS_STOP_OBSERVING" });
       observing = false;
       activeTabId = null;
+      chrome.runtime.sendMessage({ type: "SLS_OBSERVING_STOPPED" }).catch(() => {});
       renderStatus();
       observedText.textContent = "Observation stopped. Text is no longer being monitored.";
       characterCount.textContent = "0 characters";
@@ -60,6 +63,14 @@ toggleButton.addEventListener("click", async () => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type === "SLS_OBSERVATION_STOPPED") {
+    observing = false;
+    activeTabId = null;
+    renderStatus();
+    observedText.textContent = "Observation stopped because the panel closed or the active tab changed.";
+    characterCount.textContent = "0 characters";
+    return;
+  }
   if (message?.type !== "SLS_TEXT_UPDATE") return;
   if (activeTabId !== null && sender.tab?.id !== activeTabId) return;
   renderText(message);
