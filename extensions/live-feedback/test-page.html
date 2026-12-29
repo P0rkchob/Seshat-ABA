@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seshat Live Feedback — Local Test Page</title>
+  <style>
+    body { max-width: 760px; margin: 48px auto; padding: 0 20px; font: 16px/1.6 system-ui, sans-serif; color: #263443; }
+    label { display: block; margin: 22px 0 8px; font-weight: 700; }
+    textarea, [contenteditable="true"] { width: 100%; min-height: 120px; padding: 12px; border: 1px solid #bdc8d2; border-radius: 8px; font: inherit; box-sizing: border-box; }
+    [contenteditable="true"] { background: #fafbfc; }
+    .note { padding: 12px; background: #eef3f7; border-radius: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Seshat Live Feedback — Test Page</h1>
+  <p class="note">Use fictional, non-identifying sample text only. Open the Seshat extension, select “Start observing this tab,” and type in either field below.</p>
+  <label for="note">Clinical note test field</label>
+  <textarea id="note" placeholder="Type a fictional note here..."></textarea>
+  <label for="rich">Rich-text test field</label>
+  <div id="rich" contenteditable="true">Click here and type to test content-editable detection.</div>
+</body>
+</html>
