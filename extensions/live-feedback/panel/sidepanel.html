@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seshat Live Feedback</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">S</div>
+        <div>
+          <p class="eyebrow">SESHAT-ABA</p>
+          <h1>Live Feedback</h1>
+        </div>
+        <span class="local-pill">LOCAL</span>
+      </header>
+
+      <section class="intro">
+        <h2>Write with a second set of eyes.</h2>
+        <p>Seshat can observe the active writing field on this tab. This foundation build displays text locally; clinical analysis will be added in the next milestone.</p>
+      </section>
+
+      <section class="controls card">
+        <div class="status-row">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Not observing</span>
+        </div>
+        <button id="toggleButton" type="button">Start observing this tab</button>
+        <p class="microcopy">You must start monitoring manually. Stop monitoring before switching to unrelated or sensitive fields.</p>
+      </section>
+
+      <section class="card context-card">
+        <div class="section-heading">
+          <h2>Documentation context</h2>
+          <span class="tag">Prototype</span>
+        </div>
+        <label for="serviceType">Service type</label>
+        <select id="serviceType">
+          <option value="unknown">Not identified</option>
+          <option value="97151">97151 — Assessment</option>
+          <option value="97153">97153 — Treatment</option>
+          <option value="97155">97155 — Protocol modification</option>
+          <option value="97156">97156 — Family guidance</option>
+          <option value="general">General documentation</option>
+        </select>
+        <label for="sectionType">Documentation section</label>
+        <select id="sectionType">
+          <option value="unknown">Not identified</option>
+          <option value="clinical-status">Clinical status</option>
+          <option value="protocol">Protocol review / modification</option>
+          <option value="data">Data / evidence</option>
+          <option value="intervention">Intervention / implementation</option>
+          <option value="response">Beneficiary response / outcome</option>
+          <option value="caregiver">Caregiver / staff report</option>
+          <option value="summary">Session summary</option>
+        </select>
+        <p class="microcopy">Manual selection is available now. Automatic context suggestions will be introduced in a later milestone.</p>
+      </section>
+
+      <section class="card text-card">
+        <div class="section-heading">
+          <h2>Observed text</h2>
+          <span id="characterCount" class="tag">0 characters</span>
+        </div>
+        <p id="pageLabel" class="page-label">No page text received.</p>
+        <pre id="observedText" aria-live="polite">Start observing, then focus a supported text field on the active page.</pre>
+        <p class="privacy-note"><strong>Privacy:</strong> Text is held in extension memory for this active session only. This prototype does not save note text to storage or send it to a server.</p>
+      </section>
+
+      <footer>Feedback is not a clinical determination. The clinician remains responsible for reviewing documentation.</footer>
+    </main>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
