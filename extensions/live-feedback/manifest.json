@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Seshat Live Feedback",
+  "version": "0.1.0",
+  "description": "A local-first companion for reviewing clinical documentation while you write.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "background": {
+    "service_worker": "background/serviceWorker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open Seshat Live Feedback"
+  },
+  "side_panel": {
+    "default_path": "panel/sidepanel.html"
+  }
+}
