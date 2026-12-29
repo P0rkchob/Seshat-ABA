@@ -11,6 +11,7 @@ A separate, local-first Chrome Manifest V3 extension companion for Seshat-ABA.
 - Debounces text updates and displays the active field's text in the side panel.
 - Includes manual service and documentation-section selectors as placeholders for the combined context system.
 - Does not rewrite, submit, persist, or transmit note text.
+- Displays actionable startup errors instead of silently resetting the status.
 
 ## Load the unpacked extension
 
@@ -20,10 +21,19 @@ A separate, local-first Chrome Manifest V3 extension companion for Seshat-ABA.
 4. Select this `extensions/live-feedback` directory.
 5. Pin Seshat Live Feedback if desired.
 6. Open `test-page.html` from this directory in a browser tab.
-7. Open the extension and select **Start observing this tab**.
-8. Type fictional sample text into either test field.
+7. If the test page address begins with `file://`, return to `chrome://extensions`, open **Details** for Seshat Live Feedback, and enable **Allow access to file URLs**. Chrome blocks extension injection into local files until this setting is enabled.
+8. Reload the test page after enabling file access.
+9. Open the extension and select **Start observing this tab**.
+10. Focus one of the test fields and type fictional sample text.
 
-The extension uses Manifest V3 and Chrome's side-panel API. The root Seshat-ABA Vite application does not need to run for this prototype.
+Alternatively, test on a normal website with a standard text field. Chrome's built-in pages (such as `chrome://extensions`), the Chrome Web Store, and some PDF viewers do not allow extension injection.
+
+## Troubleshooting
+
+- If the panel reports a file access error, enable **Allow access to file URLs** in the extension's Details page and reload the test page.
+- If Chrome says it cannot access the page, try a normal website or the supplied test page.
+- After changing extension source files, open `chrome://extensions` and press the extension's reload button, then reload the test page.
+- The first prototype observes the currently focused text field. Click into a textarea, input, or content-editable field before typing.
 
 ## Privacy and safety boundaries
 
@@ -32,7 +42,6 @@ The extension uses Manifest V3 and Chrome's side-panel API. The root Seshat-ABA 
 - No external AI service or API is used.
 - Observation is user-initiated and can be stopped from the side panel.
 - This prototype is not approved for PHI or production clinical use.
-- Browser restrictions may prevent injection into privileged pages such as browser settings, the Chrome Web Store, and some PDF viewers.
 
 ## Next milestones
 
