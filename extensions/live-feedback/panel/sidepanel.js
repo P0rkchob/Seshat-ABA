@@ -6,7 +6,7 @@ const characterCount = document.getElementById("characterCount");
 const pageLabel = document.getElementById("pageLabel");
 
 let observing = false;
-let activeTabId = null;
+let activeTabId = null;\nconst panelPort = chrome.runtime.connect({ name: "seshat-live-feedback-panel" });
 
 async function getActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
