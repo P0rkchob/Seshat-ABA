@@ -7,12 +7,7 @@ const pageLabel = document.getElementById("pageLabel");
 
 let observing = false;
 let activeTabId = null;
-const panelPort = chrome.runtime.connect({ name: "seshat-live-feedback-panel" });
-
-async function getActiveTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab;
-}
+let panelPort = null;
 
 function renderStatus(message) {
   statusText.textContent = message || (observing ? "Observing active tab" : "Not observing");
@@ -27,18 +22,43 @@ function renderText(payload) {
   pageLabel.textContent = payload.pageTitle || "Active page";
 }
 
+function showStartupError(error) {
+  const detail = error?.message || String(error);
+  renderStatus(`Panel initialization failed: ${detail}`);
+  observedText.textContent = "The extension panel could not initialize. Reload the extension at chrome://extensions, then reopen this panel.";
+}
+
+if (!toggleButton || !statusText || !statusDot || !observedText || !characterCount || !pageLabel) {
+  throw new Error("Seshat Live Feedback could not find one or more required panel elements.");
+}
+
+try {
+  panelPort = chrome.runtime.connect({ name: "seshat-live-feedback-panel" });
+  panelPort.onDisconnect.addListener(() => {
+    if (observing) {
+      observing = false;
+      activeTabId = null;
+      renderStatus("Extension connection lost. Reload the extension and try again.");
+    }
+  });
+} catch (error) {
+  showStartupError(error);
+}
+
+async function getActiveTab() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
 toggleButton.addEventListener("click", async () => {
   toggleButton.disabled = true;
   renderStatus("Connecting to the active tab…");
+
   try {
     const tab = await getActiveTab();
     if (!tab?.id) throw new Error("Chrome did not provide an active tab ID.");
 
     if (!observing || activeTabId !== tab.id) {
-      if (!tab.url || /^(chrome|edge|about|chrome-extension):/i.test(tab.url)) {
-        throw new Error("Chrome does not allow extensions to observe this browser page. Open a regular website or the Seshat test page.");
-      }
-
       await chrome.scripting.executeScript({
         target: { tabId: tab.id },
         files: ["content/textObserver.js"]
@@ -51,7 +71,7 @@ toggleButton.addEventListener("click", async () => {
       observing = true;
       chrome.runtime.sendMessage({ type: "SLS_OBSERVING_STARTED", tabId: tab.id }).catch(() => {});
       renderStatus("Observing. Focus a text field and begin typing.");
-      observedText.textContent = "Observer is running. Focus a supported text field on the page.";
+      observedText.textContent = "Observer started. Focus a supported text field and type a few words.";
       characterCount.textContent = "0 characters";
     } else {
       await chrome.tabs.sendMessage(tab.id, { type: "SLS_STOP_OBSERVING" });
@@ -88,4 +108,5 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   renderText(message);
 });
 
-renderStatus();
+// This visible ready state confirms that sidepanel.js loaded and attached its click handler.
+renderStatus("Panel ready. Click Start observing this tab.");
